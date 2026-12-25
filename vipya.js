@@ -507,3 +507,45 @@ pakuaRisiti = function (andiko) {
   });
   paneli.insertBefore(fomu, paneli.querySelector("img"));
 };
+/* ===== QR CODE ===== */
+var maktabaQR = document.createElement("script");
+maktabaQR.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+document.body.appendChild(maktabaQR);
+
+var risitiBilaQR = risitiA4;
+risitiA4 = function (vitu) {
+  var c = risitiBilaQR(vitu);
+  if (typeof qrcode !== "function") { return c; }
+  var m = vitu[0], jumla = 0, mwisho = 680;
+  vitu.forEach(function (v) {
+    jumla += v.jumla;
+    mwisho += 60 + 38 * [v.exp, v.dozi, v.maelekezo].filter(Boolean).length;
+  });
+  var juu = mwisho + 70;
+  if (juu + 250 > c.height - 420) {
+    var kubwa = document.createElement("canvas");
+    kubwa.width = c.width;
+    kubwa.height = c.height + 260;
+    var k = kubwa.getContext("2d");
+    k.fillStyle = "white";
+    k.fillRect(0, 0, kubwa.width, kubwa.height);
+    k.drawImage(c, 0, 0);
+    juu = c.height;
+    c = kubwa;
+  }
+  var qr = qrcode(0, "M");
+  qr.addData("Duka: " + akaunti.duka + "\nRisiti: " + m.risiti + "\nTarehe: " + m.siku + " " + (m.saa || "") +
+    "\nJumla: TZS " + jumla + "\nSimu: " + akaunti.simu);
+  qr.make();
+  var x = c.getContext("2d"), n = qr.getModuleCount(), p = Math.floor(220 / n);
+  x.fillStyle = "black";
+  for (var r = 0; r < n; r++) {
+    for (var s = 0; s < n; s++) {
+      if (qr.isDark(r, s)) { x.fillRect(80 + s * p, juu + r * p, p, p); }
+    }
+  }
+  x.font = "26px sans-serif";
+  x.textAlign = "left";
+  x.fillText("Skani QR kuona namba ya risiti na jumla", 330, juu + 110);
+  return c;
+};
