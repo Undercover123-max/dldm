@@ -126,3 +126,4 @@ onyeshaRisiti = function () {
   if (!idadiYake) { mstari(mahali, "Hakuna risiti."); }
 };
 el("tafuta").oninput = onyeshaRisiti;
+var fv = document.createElement("script"); fv.src = "vipya.js"; document.body.appendChild(fv);
