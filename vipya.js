@@ -924,3 +924,34 @@ function onyeshaMatokeo() {
 }
 
 tafutaUza.oninput = onyeshaMatokeo;
+/* ===== TAFUTA KUNDI LA DAWA ===== */
+var tafutaKundi = sandukuTafuta("🔍 Tafuta kundi (andika herufi)", onyeshaMakundi);
+var matokeoKundi = document.createElement("div");
+el("kundi").parentNode.insertBefore(tafutaKundi, el("kundi"));
+el("kundi").parentNode.insertBefore(matokeoKundi, el("kundi"));
+
+function onyeshaMakundi() {
+  var neno = tafutaKundi.value.trim().toLowerCase();
+  matokeoKundi.innerHTML = "";
+  if (!neno) { return; }
+  var zilizopo = Array.from(el("kundi").options).filter(function (o) {
+    return o.value !== "" && o.value.toLowerCase().indexOf(neno) !== -1;
+  });
+  zilizopo.sort(function (a, b) {
+    return (a.value.toLowerCase().indexOf(neno) !== 0) - (b.value.toLowerCase().indexOf(neno) !== 0);
+  });
+  zilizopo.forEach(function (o) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = o.value;
+    b.style.cssText = "display:block;width:100%;text-align:left;padding:10px;margin:2px 0";
+    b.onclick = function () {
+      el("kundi").value = o.value;
+      tafutaKundi.value = "";
+      matokeoKundi.innerHTML = "";
+      kagua();
+    };
+    matokeoKundi.appendChild(b);
+  });
+  if (!zilizopo.length) { mstari(matokeoKundi, "Kundi halipo. Liongeze hapa chini."); }
+}
