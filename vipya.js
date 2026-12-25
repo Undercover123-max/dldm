@@ -1074,3 +1074,135 @@ risitiA4 = function (vitu) {
     return nakala;
   }));
 };
+/* ===== HATUA 2: KUREKEBISHA MAUZO ===== */
+var uzaH2 = el("uza").onclick;
+el("uza").onclick = function () {
+  var nM = mauzoZote.length, nD = madeniZote.length;
+  uzaH2();
+  if (madeniZote.length > nD) {
+    madeniZote[madeniZote.length - 1].risiti = mauzoZote[nM].risiti;
+    tunzaMadeni();
+  }
+};
+
+var ukRk = document.createElement("div");
+ukRk.style.display = "none";
+ukRk.innerHTML = '<h2>Rekebisha Mauzo</h2><input type="search" id="rkTafuta" placeholder="Namba ya risiti, dawa au mteja" style="width:100%">' +
+  '<div id="rkOrodha"></div><h3>Marekebisho yaliyofanyika</h3><div id="rkKumbukumbu"></div><button id="rkRudi">Rudi</button>';
+document.body.appendChild(ukRk);
+
+var kitufeRk = document.createElement("button");
+kitufeRk.textContent = "🔧 Rekebisha Mauzo";
+el("mkuu").insertBefore(kitufeRk, el("mkuu").querySelector('[onclick="toka()"]'));
+
+var onyeshaH2 = onyesha;
+onyesha = function (ukurasa) {
+  ukRk.style.display = "none";
+  onyeshaH2(ukurasa);
+  if (ukurasa === "mkuu") { kitufeRk.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none"; }
+};
+
+kitufeRk.onclick = function () {
+  if (!aliyeingia.mwenye) { return; }
+  el("mkuu").style.display = "none";
+  ukRk.style.display = "block";
+  el("rkTafuta").value = "";
+  onyeshaRk();
+};
+el("rkRudi").onclick = function () { onyesha("mkuu"); };
+el("rkTafuta").oninput = function () { onyeshaRk(); };
+
+function onyeshaRk() {
+  var neno = el("rkTafuta").value.trim().toLowerCase(), mahali = el("rkOrodha"), idadiYake = 0;
+  mahali.innerHTML = "";
+  for (var i = mauzoZote.length - 1; i >= 0 && idadiYake < 15; i--) {
+    var m = mauzoZote[i];
+    if ([m.risiti, m.jina, m.mteja || ""].join(" ").toLowerCase().indexOf(neno) === -1) { continue; }
+    idadiYake++;
+    (function (m) {
+      var div = document.createElement("div");
+      mahali.appendChild(div);
+      var p = mstari(div, m.siku + " " + (m.saa || "") + " | " + m.risiti + " | " + m.jina + " x" + m.idadi +
+        " | TZS " + m.jumla.toLocaleString() + " [" + (m.malipo || "Taslimu") + "] | " + (m.muuzaji || "-") + " ");
+      kitufe(p, "Rekebisha", function () { fomuRk(m, div); });
+    })(m);
+  }
+  if (!idadiYake) { mstari(mahali, "Hakuna mauzo."); }
+  var k = el("rkKumbukumbu");
+  k.innerHTML = "";
+  kumbukumbu.filter(function (x) { return x.rejesho; }).slice(-10).reverse().forEach(function (x) {
+    mstari(k, x.siku + " " + x.saa + " | " + x.nani + " | " + x.maelezo);
+  });
+}
+
+function fomuRk(m, div) {
+  var zamani = document.getElementById("rkFomu");
+  if (zamani) { zamani.remove(); }
+  var f = document.createElement("div");
+  f.id = "rkFomu";
+  f.style.cssText = "border:2px solid #c62828;padding:8px";
+  f.innerHTML = 'Idadi ya kurudisha/kufuta: <input type="number" value="' + Number(m.idadi) + '"><br>' +
+    '<input type="text" placeholder="Sababu (lazima)" style="width:100%"><br>' +
+    '<label><input type="checkbox"> Dawa iko salama, irudi kwenye stock</label><br>';
+  var s = f.querySelectorAll("input");
+  kitufe(f, "✔ Thibitisha", function () { rekebisha(m, Number(s[0].value), s[1].value.trim(), s[2].checked); });
+  kitufe(f, "Ghairi", function () { f.remove(); });
+  div.appendChild(f);
+}
+
+function rekebisha(m, q, sababu, irudi) {
+  if (!Number.isInteger(q) || q <= 0 || q > m.idadi) { alert("Idadi si sahihi."); return; }
+  if (!sababu) { alert("Andika sababu."); return; }
+  if (m.siku < baadaYaSiku(siku(), -1) && !confirm("Imepita siku 1 ya sera ya kurudisha. Endelea?")) { return; }
+
+  var thamani = m.jumla / m.idadi * q;
+  var gharama = (m.jumla - m.faida) / m.idadi * q;
+
+  var deni = null;
+  if (m.malipo === "Deni") {
+    var wagombea = madeniZote.filter(function (d) {
+      return d.risiti ? d.risiti === m.risiti : d.siku === m.siku && d.mteja === m.mteja && d.dawa.indexOf(m.jina) !== -1;
+    });
+    deni = wagombea.find(function (d) { return d.deni > 0; }) || wagombea[0];
+    if (!deni) { alert("Deni la mauzo haya halijapatikana. Hakuna kilichobadilishwa."); return; }
+  }
+
+  var batch = null, mfano = null;
+  if (irudi) {
+    mfano = dawaZote.find(function (d) { return d.jina === m.jina; });
+    batch = dawaZote.find(function (d) { return d.jina === m.jina && (!m.exp || d.mwisho === m.exp); });
+    if (!batch && !mfano) { alert("Dawa hii haipo tena kwenye orodha. Iongeze kwanza."); return; }
+  }
+
+  var punguzoDeni = deni ? Math.min(deni.deni, thamani) : 0;
+  var pesa = thamani - punguzoDeni;
+  if (!confirm("Rekebisha " + m.jina + " x" + q + "? Pesa ya kumrudishia mteja: TZS " + pesa.toLocaleString())) { return; }
+
+  if (irudi) {
+    if (batch) { batch.idadi = Number(batch.idadi) + q; }
+    else { dawaZote.push(Object.assign({}, mfano, { idadi: q, mwisho: m.exp })); }
+    tunza();
+  } else {
+    hasaraZote.push({ siku: siku(), jina: m.jina + " (imerudishwa, haifai)", idadi: q, thamani: gharama });
+    localStorage.setItem("hasaraZote", JSON.stringify(hasaraZote));
+  }
+  if (deni) { deni.deni -= punguzoDeni; tunzaMadeni(); }
+
+  kumbukumbu.push({ siku: siku(), saa: new Date().toTimeString().slice(0, 5), nani: aliyeingia.jina,
+    maelezo: "Risiti " + m.risiti + ": " + m.jina + " x" + q + " (TZS " + thamani.toLocaleString() + "). Sababu: " + sababu +
+      (irudi ? " | Imerudi stock" : " | Haikurudi stock") + " | Pesa iliyorudishwa: " + pesa.toLocaleString(),
+    rejesho: { risiti: m.risiti, jina: m.jina, idadi: q, pesa: pesa, njia: m.malipo || "Taslimu",
+      sikuYaMauzo: m.siku, muuzaji: m.muuzaji || "" } });
+  localStorage.setItem("kumbukumbuStock", JSON.stringify(kumbukumbu));
+
+  if (q === m.idadi) { mauzoZote.splice(mauzoZote.indexOf(m), 1); }
+  else {
+    m.idadi -= q;
+    m.jumla -= thamani;
+    m.faida -= thamani - gharama;
+  }
+  localStorage.setItem("mauzoZote", JSON.stringify(mauzoZote));
+  onyeshaDawa();
+  onyeshaHasara();
+  onyeshaRk();
+}
