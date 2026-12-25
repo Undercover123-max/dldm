@@ -887,3 +887,40 @@ onyeshaTahadhari = function () {
 };
 
 onyeshaDawa();
+/* ===== TAFUTA DAWA: ORODHA INAYOONEKANA ===== */
+var matokeo = document.createElement("div");
+tafutaUza.parentNode.insertBefore(matokeo, tafutaUza.nextSibling);
+
+var jazaZoteH1 = jazaOrodha;
+jazaOrodha = function () {
+  var neno = tafutaUza.value;
+  tafutaUza.value = "";
+  jazaZoteH1();
+  tafutaUza.value = neno;
+  onyeshaMatokeo();
+};
+
+function onyeshaMatokeo() {
+  var neno = tafutaUza.value.trim().toLowerCase();
+  matokeo.innerHTML = "";
+  if (!neno) { return; }
+  var zilizopo = Array.from(el("chaguaDawa").options).filter(function (o) {
+    return o.value !== "" && dawaZote[o.value].jina.toLowerCase().indexOf(neno) === 0;
+  });
+  zilizopo.forEach(function (o) {
+    var b = document.createElement("button");
+    b.textContent = o.text + " | TZS " + dawaZote[o.value].kuuza;
+    b.style.cssText = "display:block;width:100%;text-align:left;padding:10px;margin:2px 0";
+    b.onclick = function () {
+      el("chaguaDawa").value = o.value;
+      tafutaUza.value = "";
+      matokeo.innerHTML = "";
+      hesabu();
+      el("idadiUza").focus();
+    };
+    matokeo.appendChild(b);
+  });
+  if (!zilizopo.length) { mstari(matokeo, "Hakuna dawa inayoanza na \"" + neno + "\"."); }
+}
+
+tafutaUza.oninput = onyeshaMatokeo;
