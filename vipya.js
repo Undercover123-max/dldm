@@ -955,3 +955,122 @@ function onyeshaMakundi() {
   });
   if (!zilizopo.length) { mstari(matokeoKundi, "Kundi halipo. Liongeze hapa chini."); }
 }
+/* ===== MALIPO KWA KILA DAWA ===== */
+[sehemuDozi, malipoBox, sehemuKikapu, el("mtejaBox"), fichaMteja, mtejaRisiti].forEach(function (s) {
+  el("uza").parentNode.insertBefore(s, el("uza"));
+});
+malipoBox.querySelector("p").textContent = "Njia ya malipo ya dawa hii:";
+el("malipo").onchange = null;
+
+onyeshaKikapu = function () {
+  var mahali = el("orodhaKikapu"), jumla = 0, deni = 0;
+  mahali.innerHTML = "";
+  kikapu.forEach(function (k, n) {
+    var bei = k.idadi * k.d.kuuza;
+    jumla += bei;
+    if (k.njia === "Deni") { deni += bei; }
+    var p = mstari(mahali, k.d.jina + " x" + k.idadi + " = TZS " + bei.toLocaleString() + " [" + k.njia + "] ");
+    kitufe(p, "Ondoa", function () { kikapu.splice(n, 1); onyeshaKikapu(); });
+  });
+  if (kikapu.length) {
+    mstari(mahali, "JUMLA: TZS " + jumla.toLocaleString() + " | Analipa: " + (jumla - deni).toLocaleString() +
+      " | Deni: " + deni.toLocaleString()).style.fontWeight = "bold";
+  }
+  el("mtejaBox").style.display = deni ? "block" : "none";
+};
+
+el("wekaKikapu").onclick = function () {
+  var d = chaguliwa(), q = Number(el("idadiUza").value), ujumbe = el("ujumbeMauzo");
+  if (!d || !Number.isInteger(q) || q <= 0) { ujumbe.textContent = "Chagua dawa na idadi sahihi."; return; }
+  if (d.mwisho < siku()) { ujumbe.textContent = "⛔ Dawa hii imeisha muda. Usiuze!"; return; }
+  var tayari = kikapu.reduce(function (a, k) { return a + (k.d === d ? k.idadi : 0); }, 0);
+  if (q + tayari > Number(d.idadi)) { ujumbe.textContent = "Stock haitoshi."; return; }
+  if (hatari(d) && !confirm("ONYO: Dawa hii hairuhusiwi DLDM. Endelea?")) { return; }
+  kikapu.push({ d: d, idadi: q, njia: el("malipo").value, dozi: el("dozi").value.trim(), maelekezo: el("maelekezo").value.trim() });
+  el("chaguaDawa").value = el("idadiUza").value = el("dozi").value = el("maelekezo").value = "";
+  el("malipo").value = "Taslimu";
+  ujumbe.textContent = "";
+  risitiMpya.innerHTML = "";
+  hesabu();
+  onyeshaKikapu();
+};
+
+el("uza").onclick = function () {
+  var ujumbe = el("ujumbeMauzo");
+  if (!kikapu.length) { ujumbe.textContent = "Kikapu ni tupu. Weka dawa kwanza."; return; }
+  var zaDeni = kikapu.filter(function (k) { return k.njia === "Deni"; });
+  var jina = (zaDeni.length ? el("mteja") : el("rJina")).value.trim();
+  var simu = (zaDeni.length ? el("mtejaSimu") : el("rSimu")).value.trim();
+  if (zaDeni.length && (!jina || !simu)) { ujumbe.textContent = "Andika jina na simu ya mteja anayekopa."; return; }
+  var n = mauzoZote.length, kodi = kodiMpya(), saa = new Date().toTimeString().slice(0, 5);
+  kikapu.forEach(function (k) {
+    var d = k.d;
+    d.idadi = Number(d.idadi) - k.idadi;
+    mauzoZote.push({ risiti: kodi, siku: siku(), saa: saa, jina: d.jina, idadi: k.idadi,
+      jumla: k.idadi * d.kuuza, faida: k.idadi * (d.kuuza - d.kununua), malipo: k.njia,
+      mteja: jina, mtejaSimu: simu, muuzaji: aliyeingia.jina, dozi: k.dozi, maelekezo: k.maelekezo, exp: d.mwisho });
+  });
+  localStorage.setItem("mauzoZote", JSON.stringify(mauzoZote));
+  tunza();
+  onyeshaDawa();
+  if (zaDeni.length) {
+    var mwisho = zaDeni[zaDeni.length - 1];
+    var mengine = zaDeni.slice(0, -1).map(function (k) { return k.d.jina + " x" + k.idadi + ", "; }).join("");
+    madeniZote.push({ siku: siku(), mteja: jina, simu: simu, dawa: mengine + mwisho.d.jina, idadi: mwisho.idadi,
+      deni: zaDeni.reduce(function (a, k) { return a + k.idadi * k.d.kuuza; }, 0),
+      mwisho: baadaYaSiku(siku(), Math.max(1, parseInt(el("sikuDeni").value, 10) || 5)), muuzaji: aliyeingia.jina });
+    tunzaMadeni();
+  }
+  kikapu = [];
+  onyeshaKikapu();
+  el("malipo").value = "Taslimu";
+  el("mteja").value = el("mtejaSimu").value = el("rJina").value = el("rSimu").value = "";
+  el("sikuDeni").value = 5;
+  tafutaUza.value = "";
+  jazaOrodha();
+  onyeshaLeo();
+  ujumbe.textContent = "✔ Imeuzwa.";
+  risitiMpya.innerHTML = "";
+  var p = wekaRisiti(risitiMpya, mauzoZote[n], kodi);
+  var chini = document.createElement("div");
+  risitiMpya.appendChild(chini);
+  kitufe(chini, "Nakili risiti", function () { nakiliAndiko(p.textContent); });
+  kitufe(chini, "Ruka", function () { risitiMpya.innerHTML = ""; });
+};
+
+function muhtasariMalipo(vitu) {
+  var deni = 0, imelipwa = 0, njia = [];
+  vitu.forEach(function (v) {
+    var j = v.malipo || "Taslimu";
+    if (njia.indexOf(j) === -1) { njia.push(j); }
+    if (j === "Deni") { deni += v.jumla; } else { imelipwa += v.jumla; }
+  });
+  if (njia.length === 1) { return njia[0]; }
+  return "Imelipwa TZS " + imelipwa.toLocaleString() + (deni ? " | Deni TZS " + deni.toLocaleString() : "");
+}
+
+andikoLaRisiti = function (m, namba) {
+  var vitu = m.risiti ? mauzoZote.filter(function (x) { return x.risiti === m.risiti; }) : [m];
+  var jumla = 0;
+  var mistari = vitu.map(function (x) {
+    jumla += x.jumla;
+    return x.jina + " x" + x.idadi + " = " + x.jumla.toLocaleString() + " [" + (x.malipo || "Taslimu") + "]" +
+      (x.dozi ? "\n  Dozi: " + x.dozi : "") + (x.maelekezo ? "\n  Maelekezo: " + x.maelekezo : "");
+  });
+  return akaunti.duka + "\nSimu: " + akaunti.simu + "\nRisiti Na. " + (m.risiti || namba) +
+    "\nTarehe: " + m.siku + " " + (m.saa || "") + "\n----------------\n" + mistari.join("\n") +
+    "\n----------------\nJUMLA: TZS " + jumla.toLocaleString() + "\nMalipo: " + muhtasariMalipo(vitu) +
+    (m.mteja ? "\nMteja: " + m.mteja : "") + "\nMuuzaji: " + (m.muuzaji || "-") + "\nAsante, karibu tena.";
+};
+
+var risitiA4Malipo = risitiA4;
+risitiA4 = function (vitu) {
+  var muhtasari = muhtasariMalipo(vitu);
+  var mchanganyiko = vitu.some(function (v) { return v.malipo !== vitu[0].malipo; });
+  return risitiA4Malipo(vitu.map(function (v, i) {
+    var nakala = Object.assign({}, v);
+    if (mchanganyiko) { nakala.jina = v.jina + " [" + (v.malipo || "Taslimu") + "]"; }
+    if (i === 0) { nakala.malipo = muhtasari; }
+    return nakala;
+  }));
+};
