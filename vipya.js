@@ -468,3 +468,42 @@ wekaRisiti = function (mahali, m, namba) {
   kitufe(mahali, "🧾 Risiti A4", function () { pakuaRisiti(p.textContent); });
   return p;
 };
+/* ===== MAREKEBISHO YA RISITI ===== */
+var risitiA4Awali = risitiA4;
+risitiA4 = function (vitu) {
+  var c = risitiA4Awali(vitu), x = c.getContext("2d");
+  x.fillStyle = "white";
+  x.fillRect(70, c.height - 445, 1100, 45);
+  return c;
+};
+
+var fichaMteja = document.createElement("button");
+fichaMteja.textContent = "➕ Taarifa za mteja (si lazima)";
+mtejaRisiti.parentNode.insertBefore(fichaMteja, mtejaRisiti);
+mtejaRisiti.style.display = "none";
+fichaMteja.onclick = function () {
+  mtejaRisiti.style.display = mtejaRisiti.style.display === "none" ? "block" : "none";
+};
+
+var pakuaAwali = pakuaRisiti;
+pakuaRisiti = function (andiko) {
+  var kabla = document.body.lastChild;
+  pakuaAwali(andiko);
+  var paneli = document.body.lastChild;
+  if (paneli === kabla) { return; }
+  var kodi = (andiko.match(/Risiti Na\. (\S+)/) || [])[1];
+  var vitu = mauzoZote.filter(function (m) { return String(m.risiti) === kodi; });
+  var fomu = document.createElement("div");
+  fomu.innerHTML = '<p>Mteja (si lazima):</p><input type="text" placeholder="Jina la mteja"><br><br>' +
+    '<input type="tel" placeholder="Simu ya mteja"><br><br>';
+  var sanduku3 = fomu.querySelectorAll("input");
+  sanduku3[0].value = vitu[0].mteja || "";
+  sanduku3[1].value = vitu[0].mtejaSimu || "";
+  kitufe(fomu, "✔ Weka kwenye risiti", function () {
+    vitu.forEach(function (m) { m.mteja = sanduku3[0].value.trim(); m.mtejaSimu = sanduku3[1].value.trim(); });
+    localStorage.setItem("mauzoZote", JSON.stringify(mauzoZote));
+    paneli.remove();
+    pakuaRisiti(andiko);
+  });
+  paneli.insertBefore(fomu, paneli.querySelector("img"));
+};
