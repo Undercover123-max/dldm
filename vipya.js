@@ -1206,3 +1206,23 @@ function rekebisha(m, q, sababu, irudi) {
   onyeshaHasara();
   onyeshaRk();
 }
+/* ===== REKEBISHA: NAMBA KAMILI YA RISITI TU ===== */
+el("rkTafuta").placeholder = "🔍 Andika namba kamili ya risiti";
+el("rkTafuta").setAttribute("autocapitalize", "characters");
+
+var onyeshaRkAwali = onyeshaRk;
+onyeshaRk = function () {
+  var namba = el("rkTafuta").value.trim(), mahali = el("rkOrodha");
+  onyeshaRkAwali();
+  mahali.innerHTML = "";
+  if (!namba) { mstari(mahali, "Andika namba kamili ya risiti."); return; }
+  var zilizopo = mauzoZote.filter(function (m) { return String(m.risiti) === namba; });
+  if (!zilizopo.length) { mstari(mahali, "Hakuna risiti yenye namba hiyo. Hakikisha ni kamili na herufi kubwa."); return; }
+  zilizopo.forEach(function (m) {
+    var div = document.createElement("div");
+    mahali.appendChild(div);
+    var p = mstari(div, m.siku + " " + (m.saa || "") + " | " + m.risiti + " | " + m.jina + " x" + m.idadi +
+      " | TZS " + m.jumla.toLocaleString() + " [" + (m.malipo || "Taslimu") + "] | " + (m.muuzaji || "-") + " ");
+    kitufe(p, "Rekebisha", function () { fomuRk(m, div); });
+  });
+};
