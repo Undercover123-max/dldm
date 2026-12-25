@@ -549,3 +549,77 @@ risitiA4 = function (vitu) {
   x.fillText("Skani QR kuona namba ya risiti na jumla", 330, juu + 110);
   return c;
 };
+/* ===== WASIFU (PROFILE) ===== */
+var ukW = document.createElement("div");
+ukW.style.display = "none";
+ukW.innerHTML = '<h2>Wasifu Wangu</h2>' +
+  '<img id="wPicha" alt="" style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:3px solid #0b6b3a">' +
+  '<p id="wMaelezo" style="white-space:pre-line"></p>' +
+  '<p>Badilisha picha:</p><input type="file" id="wFaili" accept="image/*"><br><br>' +
+  '<button id="wOndoaPicha">Ondoa picha</button> <button id="wRudi">Rudi</button>';
+document.body.appendChild(ukW);
+ukW.appendChild(wasifu);
+
+var hakunaPicha = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+  '<rect width="100" height="100" fill="#ddd"/><circle cx="50" cy="38" r="18" fill="#888"/><ellipse cx="50" cy="88" rx="32" ry="26" fill="#888"/></svg>');
+
+var kitufeWasifu = document.createElement("button");
+kitufeWasifu.textContent = "👤 Wasifu";
+el("mkuu").insertBefore(kitufeWasifu, el("mkuu").children[1]);
+
+function onyeshaPicha() {
+  var u = mimi();
+  el("wPicha").src = u.picha || hakunaPicha;
+  el("wMaelezo").textContent = "Jina: " + u.jina +
+    "\nCheo: " + (aliyeingia.mwenye ? "Mwenye duka (Admin)" : "Muuzaji") +
+    "\nSimu: " + (u.simu || "-") +
+    "\nDuka: " + akaunti.duka +
+    "\nAnwani: " + (akaunti.anwani || "-");
+}
+
+function hifadhiPicha(data) {
+  var u = mimi();
+  var zamani = u.picha;
+  u.picha = data;
+  try {
+    if (aliyeingia.mwenye) { tunzaAkaunti(); } else { tunzaWauzaji(); }
+  } catch (e) {
+    u.picha = zamani;
+    alert("Imeshindikana kuhifadhi picha. Kumbukumbu imejaa.");
+  }
+  onyeshaPicha();
+}
+
+el("wFaili").onchange = function () {
+  var f = el("wFaili").files[0];
+  if (!f) { return; }
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function () {
+    var c = document.createElement("canvas");
+    c.width = c.height = 300;
+    var upande = Math.min(img.width, img.height);
+    c.getContext("2d").drawImage(img, (img.width - upande) / 2, (img.height - upande) / 2, upande, upande, 0, 0, 300, 300);
+    URL.revokeObjectURL(url);
+    hifadhiPicha(c.toDataURL("image/jpeg", 0.8));
+    el("wFaili").value = "";
+  };
+  img.onerror = function () { alert("Chagua faili la picha."); };
+  img.src = url;
+};
+el("wOndoaPicha").onclick = function () { if (confirm("Ondoa picha?")) { hifadhiPicha(""); } };
+
+kitufeWasifu.onclick = function () {
+  el("mkuu").style.display = "none";
+  ukW.style.display = "block";
+  anwaniBox.style.display = aliyeingia.mwenye ? "" : "none";
+  jazaWasifu();
+  onyeshaPicha();
+};
+el("wRudi").onclick = function () { onyesha("mkuu"); };
+
+var onyeshaWasifuAwali = onyesha;
+onyesha = function (ukurasa) {
+  ukW.style.display = "none";
+  onyeshaWasifuAwali(ukurasa);
+};
