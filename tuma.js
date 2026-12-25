@@ -60,3 +60,4 @@ nakiliUkumbusho = function (d) {
     " la tarehe " + d.siku + " kutoka " + akaunti.duka + ". Simu: " + akaunti.simu + ". Asante.";
   paneliYaKutuma(andiko, d.simu);
 };
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
