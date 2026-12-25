@@ -95,3 +95,4 @@ onyesha = function (ukurasa) {
   onyeshaPAwali(ukurasa);
   if (ukurasa === "mkuu") { jazaWasifu(); }
 };
+var fk = document.createElement("script"); fk.src = "kikapu.js"; document.body.appendChild(fk);
