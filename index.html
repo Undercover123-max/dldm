@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duka Langu</title>
+</head>
+<body>
+  <h1>DUKA LA DAWA AMANI</h1>
+
+  <div id="kuingia">
+    <p>Karibu kwenye mfumo wetu.</p>
+    <input type="text" id="jina" placeholder="Jina la mtumiaji" autocapitalize="none"><br><br>
+    <input type="password" id="siri" placeholder="Neno la siri"><br><br>
+    <button onclick="ingia()">Ingia</button>
+    <p id="ujumbe"></p>
+  </div>
+
+  <div id="mkuu" style="display:none">
+    <h2>Ukurasa Mkuu</h2>
+    <button>Mauzo</button><br><br>
+    <button onclick="onyesha('dawa')">Dawa</button><br><br>
+    <button>Matumizi</button><br><br>
+    <button onclick="toka()">Toka</button>
+  </div>
+
+  <div id="dawa" style="display:none">
+    <h2>Ongeza Dawa</h2>
+    <input type="text" placeholder="Jina la dawa"><br><br>
+
+    <select id="kundi" onchange="kagua()" style="max-width:100%">
+      <option value="">Chagua kundi</option>
+    </select>
+    <div id="onyo" style="display:none; color:red">
+      <p><b>ONYO: Dawa hii hairuhusiwi kuuzwa Duka la Dawa Muhimu.</b></p>
+      <label><input type="checkbox" id="kubali"> Nimeelewa, niendelee</label>
+    </div><br><br>
+
+    <p>Kundi halipo? Liongeze:</p>
+    <input type="text" id="kundiJipya" placeholder="Jina la kundi jipya"><br>
+    <label><input type="checkbox" id="zuio"> Haliruhusiwi DLDM</label><br>
+    <button onclick="ongezaKundi()">Ongeza Kundi</button><br><br>
+
+    <select>
+      <option>Chagua aina</option>
+      <option>Vidonge</option>
+      <option>Kapsuli</option>
+      <option>Syrup / Suspension</option>
+      <option>Sindano</option>
+      <option>Dawa ya kupaka</option>
+      <option>Matone (macho, masikio, pua)</option>
+      <option>Dawa ya kuvuta (inhaler)</option>
+      <option>Dawa ya kuingiza (suppository, pessary)</option>
+      <option>Nyingine</option>
+    </select><br><br>
+    <input type="text" placeholder="Kipimo cha kuuzia (kidonge, chupa)"><br><br>
+    <input type="number" placeholder="Bei ya kununua (TZS)"><br><br>
+    <input type="number" placeholder="Bei ya kuuza (TZS)"><br><br>
+    <input type="number" placeholder="Idadi iliyopo"><br><br>
+    <input type="number" placeholder="Kiwango cha chini cha tahadhari"><br><br>
+    <label>Tarehe ya kuisha muda:</label><br>
+    <input type="date"><br><br>
+    <button onclick="hifadhi()">Hifadhi Dawa</button>
+    <button onclick="onyesha('mkuu')">Rudi</button>
+    <p id="taarifa"></p>
+  </div>
+
+  <script>
+    var makundi = [
+      "NSAIDs (maumivu na uvimbe)","Corticosteroids","Analgesics (maumivu na homa)","Opioid analgesics","Antigout","DMARDs (yabisi)","Muscle relaxants","Anaesthetics",
+      "Antibacterials","Antituberculosis","Antileprosy","Antifungals","Antivirals","Antiretrovirals (ARVs)","Antimalarials","Anthelmintics (minyoo)","Antiprotozoals","Scabicides na chawa","Antiseptics na disinfectants",
+      "Antacids","Dawa za vidonda vya tumbo (PPIs, H2 blockers)","Antiemetics (kutapika)","Antispasmodics","Antidiarrhoeals","ORS na Zinc","Laxatives","Dawa za bawasiri",
+      "Antihypertensives","Diuretics","Antianginals","Antiarrhythmics","Dawa za moyo kushindwa","Anticoagulants","Antiplatelets","Lipid lowering","Antifibrinolytics","Haematinics (damu)",
+      "Antihistamines (mzio)","Bronchodilators","Antiasthmatics","Dawa za kikohozi na mafua","Decongestants",
+      "Antiepileptics","Antidepressants","Antipsychotics","Anxiolytics na dawa za usingizi","Antiparkinson","Antimigraine",
+      "Antidiabetics","Dawa za thyroid","Uzazi wa mpango","Homoni nyingine","Uterotonics","Dawa za tezi dume na mkojo","Dawa za nguvu za kiume",
+      "Dawa za ngozi","Dawa za macho","Dawa za masikio na pua","Dawa za kinywa na meno",
+      "Vitamini","Madini","Chanjo (vaccines)","Immunosuppressants","Antidotes","IV fluids","Anticancer","Vifaa tiba","Nyingine"
+    ];
+
+    var mapya = [];
+    try { mapya = JSON.parse(localStorage.getItem("makundiMapya")) || []; } catch (e) {}
+
+    function wekaKundi(jina, zuio) {
+      var chaguo = new Option(jina, jina);
+      chaguo.dataset.zuio = zuio ? "1" : "0";
+      document.getElementById("kundi").add(chaguo);
+    }
+
+    makundi.forEach(function (k) { wekaKundi(k, k === "Anticancer"); });
+    mapya.forEach(function (k) { wekaKundi(k.jina, k.zuio); });
+
+    function imezuiwa() {
+      var s = document.getElementById("kundi");
+      return s.options[s.selectedIndex].dataset.zuio === "1";
+    }
+
+    function kagua() {
+      document.getElementById("kubali").checked = false;
+      document.getElementById("onyo").style.display = imezuiwa() ? "block" : "none";
+    }
+
+    function ongezaKundi() {
+      var jina = document.getElementById("kundiJipya").value.trim();
+      var zui
+            var zuio = document.getElementById("zuio").checked;
+      var s = document.getElementById("kundi");
+      if (jina === "") { alert("Andika jina la kundi."); return; }
+      for (var i = 0; i < s.options.length; i++) {
+        if (s.options[i].value.toLowerCase() === jina.toLowerCase()) {
+          alert("Kundi hili tayari lipo."); return;
+        }
+      }
+      wekaKundi(jina, zuio);
+      mapya.push({ jina: jina, zuio: zuio });
+      try { localStorage.setItem("makundiMapya", JSON.stringify(mapya)); } catch (e) {}
+      s.value = jina;
+      kagua();
+      document.getElementById("kundiJipya").value = "";
+      document.getElementById("zuio").checked = false;
+    }
+
+    function hifadhi() {
+      var taarifa = document.getElementById("taarifa");
+      if (imezuiwa() && !document.getElementById("kubali").checked) {
+        taarifa.innerHTML = "Thibitisha onyo kwanza.";
+      } else {
+        taarifa.innerHTML = "Bado hatujaunganisha sehemu ya kuhifadhi.";
+      }
+    }
+
+    function onyesha(ukurasa) {
+      document.getElementById("kuingia").style.display = "none";
+      document.getElementById("mkuu").style.display = "none";
+      document.getElementById("dawa").style.display = "none";
+      document.getElementById(ukurasa).style.display = "block";
+    }
+
+    function ingia() {
+      var jina = document.getElementById("jina").value.trim();
+      var siri = document.getElementById("siri").value;
+      var ujumbe = document.getElementById("ujumbe");
+      if (jina === "admin" && siri === "1234") {
+        ujumbe.innerHTML = "";
+        onyesha("mkuu");
+      } else {
+        ujumbe.innerHTML = "Jina au neno la siri si sahihi.";
+      }
+    }
+
+    function toka() {
+      document.getElementById("siri").value = "";
+      onyesha("kuingia");
+    }
+  </script>
+  <script src="dawa.js"></script>
+  <script src="onyo.js"></script>
+  <script src="mauzo.js"></script>
+  <script src="ondoa.js"></script>
+  <script src="matumizi.js"></script>
+  <script src="tahadhari.js"></script>
+  <script src="nakala.js"></script>
+  <script src="akaunti.js"></script>
+  <script src="madeni.js"></script>
+  <script src="wauzaji.js"></script>
+  <script src="risiti.js"></script>
+  <script src="chati.js"></script>
+  <script src="tuma.js"></script>
+</body>
+</html>
