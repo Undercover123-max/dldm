@@ -711,3 +711,179 @@ onyesha = function (ukurasa) {
   fungaKata();
   onyeshaKataAwali(ukurasa);
 };
+/* ===== HATUA 1: STOCK, KUHARIRI NA KUTAFUTA ===== */
+var kumbukumbu = [];
+try { kumbukumbu = JSON.parse(localStorage.getItem("kumbukumbuStock")) || []; } catch (e) {}
+funguo.push("kumbukumbuStock");
+
+var rejeshaH1 = el("rejesha").onclick;
+el("rejesha").onclick = function () {
+  try {
+    var data = JSON.parse(el("sandukuNakala").value);
+    if (data && data.mfumo === "DLDM" && !data.kumbukumbuStock) {
+      data.kumbukumbuStock = [];
+      el("sandukuNakala").value = JSON.stringify(data);
+    }
+  } catch (e) {}
+  rejeshaH1();
+};
+
+function andikaKumbukumbu(maelezo) {
+  kumbukumbu.push({ siku: siku(), saa: new Date().toTimeString().slice(0, 5), nani: aliyeingia.jina, maelezo: maelezo });
+  localStorage.setItem("kumbukumbuStock", JSON.stringify(kumbukumbu));
+}
+
+function dawaMoja(a, b) {
+  return a.jina.toLowerCase() === b.jina.toLowerCase() && a.aina === b.aina && a.kipimo === b.kipimo;
+}
+
+function sandukuTafuta(maandishi, kazi) {
+  var t = document.createElement("input");
+  t.type = "search";
+  t.placeholder = maandishi;
+  t.style.width = "100%";
+  t.oninput = kazi;
+  return t;
+}
+
+/* Kutafuta wakati wa kuuza: inayoisha mapema inakuja kwanza */
+var tafutaUza = sandukuTafuta("🔍 Tafuta dawa (andika herufi)", function () { jazaOrodha(); });
+el("chaguaDawa").parentNode.insertBefore(tafutaUza, el("chaguaDawa"));
+
+jazaOrodha = function () {
+  var s = el("chaguaDawa"), neno = tafutaUza.value.trim().toLowerCase();
+  s.innerHTML = "";
+  s.add(new Option("Chagua dawa", ""));
+  dawaZote.map(function (d, n) { return { d: d, n: n }; })
+    .filter(function (v) { return Number(v.d.idadi) > 0 && v.d.jina.toLowerCase().indexOf(neno) !== -1; })
+    .sort(function (a, b) { return a.d.jina.localeCompare(b.d.jina) || a.d.mwisho.localeCompare(b.d.mwisho); })
+    .forEach(function (v) { s.add(new Option(v.d.jina + " (" + v.d.idadi + ") | exp " + v.d.mwisho, v.n)); });
+  if (neno && s.options.length === 2) { s.selectedIndex = 1; }
+  el("idadiUza").value = "";
+  hesabu();
+};
+
+var kitufeMauzo = Array.from(el("mkuu").querySelectorAll("button")).find(function (b) { return b.textContent === "Mauzo"; });
+var funguaMauzo = kitufeMauzo.onclick;
+kitufeMauzo.onclick = function () { tafutaUza.value = ""; funguaMauzo(); };
+
+/* Risiti ionyeshe tarehe ya batch iliyouzwa */
+var uzaH1 = el("uza").onclick;
+el("uza").onclick = function () {
+  var n = mauzoZote.length;
+  var tarehe = kikapu.map(function (k) { return k.d.mwisho; });
+  uzaH1();
+  if (mauzoZote.length === n) { return; }
+  mauzoZote.slice(n).forEach(function (m, i) { m.exp = tarehe[i]; });
+  localStorage.setItem("mauzoZote", JSON.stringify(mauzoZote));
+  tafutaUza.value = "";
+  jazaOrodha();
+};
+
+/* Orodha ya dawa yenye Stock na Hariri */
+var tafutaDawa = sandukuTafuta("🔍 Tafuta kwenye dawa zilizopo", function () { onyeshaDawa(); });
+orodha.parentNode.insertBefore(tafutaDawa, orodha);
+
+function fomu(mahali, sehemu, jinaKitufe, kazi) {
+  var zamani = document.getElementById("fomuDawa");
+  if (zamani) { zamani.remove(); }
+  var f = document.createElement("div");
+  f.id = "fomuDawa";
+  f.style.cssText = "border:2px solid #0b6b3a;padding:8px";
+  var masanduku = sehemu.map(function (s) {
+    var lebo = document.createElement("label");
+    lebo.textContent = s[0] + ": ";
+    var i = document.createElement("input");
+    i.type = s[1];
+    i.value = s[2];
+    lebo.appendChild(i);
+    f.appendChild(lebo);
+    f.appendChild(document.createElement("br"));
+    return i;
+  });
+  kitufe(f, jinaKitufe, function () { kazi(masanduku.map(function (i) { return i.value.trim(); })); });
+  kitufe(f, "Ghairi", function () { f.remove(); });
+  mahali.appendChild(f);
+}
+
+function ongezaStock(d, mahali) {
+  fomu(mahali, [["Idadi mpya iliyoingia", "number", ""], ["Bei ya kununua (TZS)", "number", d.kununua],
+    ["Bei ya kuuza (TZS)", "number", d.kuuza], ["Tarehe ya kuisha ya mzigo huu", "date", ""]], "✔ Ongeza", function (v) {
+    var q = Number(v[0]);
+    if (!Number.isInteger(q) || q <= 0 || !(Number(v[1]) > 0) || !(Number(v[2]) > 0) || !v[3]) { alert("Jaza sehemu zote kwa usahihi."); return; }
+    if (v[3] <= siku()) { alert("Mzigo huu umeisha muda. Usiupokee."); return; }
+    if (Number(v[2]) < Number(v[1]) && !confirm("Bei ya kuuza ni ndogo kuliko ya kununua. Endelea?")) { return; }
+    var batch = dawaZote.find(function (x) { return dawaMoja(x, d) && x.mwisho === v[3] && Number(x.kununua) === Number(v[1]); });
+    if (batch) { batch.idadi = Number(batch.idadi) + q; }
+    else { dawaZote.push(Object.assign({}, d, { idadi: q, kununua: v[1], mwisho: v[3] })); }
+    dawaZote.forEach(function (x) { if (dawaMoja(x, d)) { x.kuuza = v[2]; } });
+    tunza();
+    andikaKumbukumbu("Stock +" + q + " " + d.jina + " (exp " + v[3] + ", nunua " + v[1] + ", uza " + v[2] + ")");
+    onyeshaDawa();
+  });
+}
+
+function haririDawa(d, mahali) {
+  fomu(mahali, [["Jina", "text", d.jina], ["Bei ya kununua (batch hii)", "number", d.kununua],
+    ["Bei ya kuuza", "number", d.kuuza], ["Kiwango cha tahadhari", "number", d.chini],
+    ["Tarehe ya kuisha (batch hii)", "date", d.mwisho]], "✔ Hifadhi", function (v) {
+    if (!v[0] || !(Number(v[1]) > 0) || !(Number(v[2]) > 0) || v[3] === "" || !(Number(v[3]) >= 0) || !v[4]) { alert("Jaza sehemu zote kwa usahihi."); return; }
+    if (Number(v[2]) < Number(v[1]) && !confirm("Bei ya kuuza ni ndogo kuliko ya kununua. Endelea?")) { return; }
+    var kabla = d.jina + " (nunua " + d.kununua + ", uza " + d.kuuza + ", tahadhari " + d.chini + ", exp " + d.mwisho + ")";
+    var zake = dawaZote.filter(function (x) { return dawaMoja(x, d); });
+    zake.forEach(function (x) { x.jina = v[0]; x.kuuza = v[2]; x.chini = v[3]; });
+    d.kununua = v[1];
+    d.mwisho = v[4];
+    tunza();
+    andikaKumbukumbu("Hariri: " + kabla + " → " + v[0] + " (nunua " + v[1] + ", uza " + v[2] + ", tahadhari " + v[3] + ", exp " + v[4] + ")");
+    onyeshaDawa();
+  });
+}
+
+onyeshaDawa = function () {
+  var neno = tafutaDawa.value.trim().toLowerCase();
+  orodha.innerHTML = "<h3>Dawa zilizohifadhiwa</h3>";
+  dawaZote.slice()
+    .sort(function (a, b) { return a.jina.localeCompare(b.jina) || a.mwisho.localeCompare(b.mwisho); })
+    .forEach(function (d) {
+      if (d.jina.toLowerCase().indexOf(neno) === -1) { return; }
+      var div = document.createElement("div");
+      orodha.appendChild(div);
+      var p = mstari(div, d.jina + " | " + d.aina + " | Idadi: " + d.idadi + " | TZS " + d.kuuza + " | exp " + d.mwisho + " ");
+      kitufe(p, "➕ Stock", function () { ongezaStock(d, div); });
+      kitufe(p, "✏️ Hariri", function () { haririDawa(d, div); });
+      kitufe(p, "Futa", function () {
+        if (!confirm("Futa " + d.jina + " (exp " + d.mwisho + ")?")) { return; }
+        dawaZote.splice(dawaZote.indexOf(d), 1);
+        tunza();
+        andikaKumbukumbu("Imefutwa: " + d.jina + " (idadi " + d.idadi + ", exp " + d.mwisho + ")");
+        onyeshaDawa();
+      });
+    });
+  var h = document.createElement("h3");
+  h.textContent = "Kumbukumbu ya mabadiliko";
+  orodha.appendChild(h);
+  kumbukumbu.slice(-10).reverse().forEach(function (k) {
+    mstari(orodha, k.siku + " " + k.saa + " | " + k.nani + " | " + k.maelezo);
+  });
+};
+
+/* Tahadhari ya stock ihesabu batch zote za dawa moja */
+onyeshaTahadhari = function () {
+  var mpaka = new Date();
+  mpaka.setDate(mpaka.getDate() + 90);
+  var miezi3 = mpaka.toLocaleDateString("en-CA"), idadiYake = 0, zilizohesabiwa = [];
+  sehemuTahadhari.innerHTML = "<h3>Tahadhari</h3>";
+  function weka(andiko, rangi) { mstari(sehemuTahadhari, andiko).style.color = rangi; idadiYake++; }
+  dawaZote.forEach(function (d) {
+    if (Number(d.idadi) > 0 && d.mwisho < siku()) { weka("🔴 IMEISHA MUDA: " + d.jina + " (" + d.mwisho + ")", "red"); }
+    else if (Number(d.idadi) > 0 && d.mwisho <= miezi3) { weka("🟠 Inakaribia kuisha: " + d.jina + " (" + d.mwisho + ")", "#c46200"); }
+    if (zilizohesabiwa.some(function (x) { return dawaMoja(x, d); })) { return; }
+    zilizohesabiwa.push(d);
+    var jumla = dawaZote.reduce(function (a, x) { return a + (dawaMoja(x, d) && x.mwisho >= siku() ? Number(x.idadi) : 0); }, 0);
+    if (jumla <= Number(d.chini)) { weka("📦 Stock iko chini: " + d.jina + " (zimebaki " + jumla + ")", "blue"); }
+  });
+  if (!idadiYake) { mstari(sehemuTahadhari, "✔ Hakuna tahadhari."); }
+};
+
+onyeshaDawa();
