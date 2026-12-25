@@ -61,3 +61,4 @@ nakiliUkumbusho = function (d) {
   paneliYaKutuma(andiko, d.simu);
 };
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
+var faili = document.createElement("script"); faili.src = "maboresho.js"; document.body.appendChild(faili);
