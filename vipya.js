@@ -1226,3 +1226,168 @@ onyeshaRk = function () {
     kitufe(p, "Rekebisha", function () { fomuRk(m, div); });
   });
 };
+/* ===== HATUA 3: KUFUNGA SIKU ===== */
+var kufungaZote = [];
+try { kufungaZote = JSON.parse(localStorage.getItem("kufungaZote")) || []; } catch (e) {}
+funguo.push("kufungaZote");
+
+var rejeshaH3 = el("rejesha").onclick;
+el("rejesha").onclick = function () {
+  try {
+    var data = JSON.parse(el("sandukuNakala").value);
+    if (data && data.mfumo === "DLDM" && !data.kufungaZote) {
+      data.kufungaZote = [];
+      el("sandukuNakala").value = JSON.stringify(data);
+    }
+  } catch (e) {}
+  rejeshaH3();
+};
+
+var njiaZaPesa = Array.from(el("malipo").options).map(function (o) { return o.text; })
+  .filter(function (n) { return n !== "Deni"; });
+
+/* Malipo ya deni yaandikwe: njia na aliyepokea */
+var onyeshaMadeniH3 = onyeshaMadeni;
+onyeshaMadeni = function () {
+  onyeshaMadeniH3();
+  var wadaiwa = madeniZote.filter(function (d) { return d.deni > 0; });
+  Array.from(el("orodhaMadeni").querySelectorAll("button"))
+    .filter(function (b) { return b.textContent === "Lipa"; })
+    .forEach(function (b, n) {
+      var d = wadaiwa[n];
+      b.onclick = function () {
+        var zamani = document.getElementById("lipaFomu");
+        if (zamani) { zamani.remove(); }
+        var f = document.createElement("div");
+        f.id = "lipaFomu";
+        f.innerHTML = '<input type="number" placeholder="Amelipa TZS"> <select></select> ';
+        var kiasiBox = f.querySelector("input"), njiaBox = f.querySelector("select");
+        njiaZaPesa.forEach(function (j) { njiaBox.add(new Option(j, j)); });
+        kitufe(f, "✔ Pokea", function () {
+          var kiasi = Number(kiasiBox.value);
+          if (!(kiasi > 0) || kiasi > d.deni) { alert("Kiasi si sahihi."); return; }
+          d.deni -= kiasi;
+          tunzaMadeni();
+          kumbukumbu.push({ siku: siku(), saa: new Date().toTimeString().slice(0, 5), nani: aliyeingia.jina,
+            maelezo: "Deni limelipwa: " + d.mteja + " TZS " + kiasi.toLocaleString() + " [" + njiaBox.value + "]",
+            malipoDeni: { kiasi: kiasi, njia: njiaBox.value } });
+          localStorage.setItem("kumbukumbuStock", JSON.stringify(kumbukumbu));
+          onyeshaMadeni();
+        });
+        b.parentNode.appendChild(f);
+      };
+    });
+};
+
+function pesaInayotarajiwa(tarehe, nani) {
+  var t = {};
+  njiaZaPesa.forEach(function (j) { t[j] = 0; });
+  function ongeza(njia, kiasi) { if (njia !== "Deni") { t[njia] = (t[njia] || 0) + kiasi; } }
+  mauzoZote.forEach(function (m) {
+    if (m.siku === tarehe && m.muuzaji === nani) { ongeza(m.malipo || "Taslimu", m.jumla); }
+  });
+  kumbukumbu.forEach(function (k) {
+    if (k.siku !== tarehe || k.nani !== nani) { return; }
+    if (k.malipoDeni) { ongeza(k.malipoDeni.njia, k.malipoDeni.kiasi); }
+    if (k.rejesho && k.rejesho.sikuYaMauzo !== tarehe && k.rejesho.pesa > 0) {
+      ongeza(k.rejesho.njia === "Deni" ? "Taslimu" : k.rejesho.njia, -k.rejesho.pesa);
+    }
+  });
+  return t;
+}
+
+var ukF = document.createElement("div");
+ukF.style.display = "none";
+ukF.innerHTML = '<h2>Kufunga Siku</h2><div id="fFomu"></div><p id="fUjumbe"></p><div id="fRipoti"></div><button id="fRudi">Rudi</button>';
+document.body.appendChild(ukF);
+
+var kitufeF = document.createElement("button");
+kitufeF.textContent = "🔒 Funga Siku";
+el("mkuu").insertBefore(kitufeF, el("mkuu").querySelector('[onclick="toka()"]'));
+
+var onyeshaH3 = onyesha;
+onyesha = function (ukurasa) {
+  ukF.style.display = "none";
+  onyeshaH3(ukurasa);
+};
+
+function yamefungwa() {
+  return kufungaZote.some(function (k) { return k.siku === siku() && k.muuzaji === aliyeingia.jina; });
+}
+
+function onyeshaFomuF() {
+  var mahali = el("fFomu");
+  mahali.innerHTML = "";
+  if (yamefungwa()) { mstari(mahali, "✔ Umeshafunga siku ya leo."); return; }
+  mstari(mahali, "Hesabu pesa zako za leo (" + siku() + "), kisha andika ulichonacho. Andika 0 kama hakuna.");
+  function sanduku(lebo) {
+    var p = mstari(mahali, lebo + ": ");
+    var i = document.createElement("input");
+    i.type = "number";
+    p.appendChild(i);
+    return i;
+  }
+  var chenji = sanduku("Chenji uliyoanza nayo asubuhi");
+  var matumizi = sanduku("Pesa taslimu uliyotoa kwa matumizi");
+  var masanduku = njiaZaPesa.map(function (j) { return sanduku(j + " uliyonayo"); });
+  var sababu = document.createElement("input");
+  sababu.placeholder = "Maelezo (mf. pesa ilitumika wapi)";
+  sababu.style.width = "100%";
+  mahali.appendChild(sababu);
+  kitufe(mahali, "✔ Funga Siku", function () {
+    var zote = [chenji, matumizi].concat(masanduku);
+    if (zote.some(function (i) { return i.value === "" || !(Number(i.value) >= 0); })) { alert("Jaza sehemu zote. Andika 0 kama hakuna."); return; }
+    if (yamefungwa()) { return; }
+    if (!confirm("Funga siku? Huwezi kubadilisha baadaye.")) { return; }
+    var tarajiwa = pesaInayotarajiwa(siku(), aliyeingia.jina), halisi = {};
+    tarajiwa.Taslimu += Number(chenji.value) - Number(matumizi.value);
+    njiaZaPesa.forEach(function (j, n) { halisi[j] = Number(masanduku[n].value); });
+    kufungaZote.push({ siku: siku(), saa: new Date().toTimeString().slice(0, 5), muuzaji: aliyeingia.jina,
+      chenji: Number(chenji.value), matumizi: Number(matumizi.value), tarajiwa: tarajiwa, halisi: halisi, maelezo: sababu.value.trim() });
+    localStorage.setItem("kufungaZote", JSON.stringify(kufungaZote));
+    onyeshaFomuF();
+    onyeshaRipotiF();
+  });
+}
+
+function onyeshaRipotiF() {
+  var r = el("fRipoti");
+  r.innerHTML = "";
+  if (!aliyeingia.mwenye) { return; }
+  var h = document.createElement("h3");
+  h.textContent = "Ripoti za kufunga (Admin)";
+  r.appendChild(h);
+  kufungaZote.slice(-20).reverse().forEach(function (k) {
+    var div = document.createElement("div");
+    div.style.cssText = "border:1px solid #999;padding:6px;margin-bottom:6px";
+    r.appendChild(div);
+    mstari(div, k.siku + " " + k.saa + " | " + k.muuzaji + " | Chenji: " + k.chenji.toLocaleString() + " | Matumizi: " + k.matumizi.toLocaleString());
+    var jumla = 0;
+    Object.keys(k.tarajiwa).forEach(function (j) {
+      var ipo = k.halisi[j] || 0, tofauti = ipo - k.tarajiwa[j];
+      jumla += tofauti;
+      if (k.tarajiwa[j] || ipo) {
+        mstari(div, j + ": inatarajiwa " + k.tarajiwa[j].toLocaleString() + " | ipo " + ipo.toLocaleString() + " | tofauti " + tofauti.toLocaleString());
+      }
+    });
+    var p = mstari(div, jumla === 0 ? "✅ Hesabu sawa" : jumla < 0 ? "🔴 UPUNGUFU TZS " + (-jumla).toLocaleString() : "🟠 ZIADA TZS " + jumla.toLocaleString());
+    p.style.fontWeight = "bold";
+    if (k.maelezo) { mstari(div, "Maelezo: " + k.maelezo); }
+    kitufe(div, "Futa (afunge upya)", function () {
+      if (!confirm("Futa ripoti ya " + k.muuzaji + " ya " + k.siku + "?")) { return; }
+      kufungaZote.splice(kufungaZote.indexOf(k), 1);
+      localStorage.setItem("kufungaZote", JSON.stringify(kufungaZote));
+      onyeshaFomuF();
+      onyeshaRipotiF();
+    });
+  });
+  if (!kufungaZote.length) { mstari(r, "Bado hakuna."); }
+}
+
+kitufeF.onclick = function () {
+  el("mkuu").style.display = "none";
+  ukF.style.display = "block";
+  onyeshaFomuF();
+  onyeshaRipotiF();
+};
+el("fRudi").onclick = function () { onyesha("mkuu"); };
