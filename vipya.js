@@ -1391,3 +1391,54 @@ kitufeF.onclick = function () {
   onyeshaRipotiF();
 };
 el("fRudi").onclick = function () { onyesha("mkuu"); };
+/* ===== RIPOTI ZA KUFUNGA: TAREHE, KISHA MUUZAJI ===== */
+var ripTarehe = "", ripMuuzaji = "";
+var ripotiAwali = onyeshaRipotiF;
+
+onyeshaRipotiF = function () {
+  var r = el("fRipoti");
+  r.innerHTML = "";
+  if (!aliyeingia.mwenye) { return; }
+
+  var h = document.createElement("h3");
+  h.textContent = "Ripoti za kufunga (Admin)";
+  r.appendChild(h);
+  mstari(r, "Chagua tarehe:");
+  var tarehe = document.createElement("input");
+  tarehe.type = "date";
+  tarehe.value = ripTarehe;
+  tarehe.onchange = function () { ripTarehe = tarehe.value; ripMuuzaji = ""; onyeshaRipotiF(); };
+  r.appendChild(tarehe);
+  if (!ripTarehe) { return; }
+
+  var zaSiku = kufungaZote.filter(function (k) { return k.siku === ripTarehe; });
+  if (!zaSiku.length) { mstari(r, "Hakuna aliyefunga siku hii."); return; }
+
+  mstari(r, "Gusa muuzaji:");
+  zaSiku.forEach(function (k) {
+    var b = document.createElement("button");
+    b.textContent = (ripMuuzaji === k.muuzaji ? "▼ " : "▶ ") + k.muuzaji;
+    b.style.cssText = "display:block;width:100%;text-align:left;padding:10px;margin:2px 0";
+    b.onclick = function () { ripMuuzaji = ripMuuzaji === k.muuzaji ? "" : k.muuzaji; onyeshaRipotiF(); };
+    r.appendChild(b);
+    if (ripMuuzaji !== k.muuzaji) { return; }
+
+    var zote = kufungaZote, muda = document.createElement("div");
+    kufungaZote = [k];
+    muda.id = "fRipoti";
+    r.id = "";
+    document.body.appendChild(muda);
+    ripotiAwali();
+    kufungaZote = zote;
+    r.id = "fRipoti";
+    muda.remove();
+    r.appendChild(muda.children[1]);
+  });
+};
+
+var funguaF = kitufeF.onclick;
+kitufeF.onclick = function () {
+  ripTarehe = "";
+  ripMuuzaji = "";
+  funguaF();
+};
