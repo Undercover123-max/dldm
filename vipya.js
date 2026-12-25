@@ -623,3 +623,91 @@ onyesha = function (ukurasa) {
   ukW.style.display = "none";
   onyeshaWasifuAwali(ukurasa);
 };
+/* ===== KUKATA PICHA (CROP) ===== */
+var kataBox = document.createElement("div");
+kataBox.style.display = "none";
+kataBox.innerHTML = '<p>Sogeza picha kwa kidole, na ukuze kwa kitelezi:</p>' +
+  '<canvas id="kataC" width="300" height="300" style="width:260px;height:260px;touch-action:none;border:1px solid #999"></canvas><br>' +
+  '<input type="range" id="kataKuza" min="1" max="4" step="0.01" style="width:260px"><br><br>' +
+  '<button id="kataSawa">✔ Tumia picha hii</button> <button id="kataGhairi">Ghairi</button>';
+el("wFaili").parentNode.insertBefore(kataBox, el("wFaili").nextSibling);
+
+var kImg = null, kx = 0, ky = 0, kidole = null;
+
+function choraKata(c, mduara) {
+  var x = c.getContext("2d");
+  var k = 300 / Math.min(kImg.width, kImg.height) * Number(el("kataKuza").value);
+  var w = kImg.width * k, h = kImg.height * k;
+  kx = Math.min(0, Math.max(300 - w, kx));
+  ky = Math.min(0, Math.max(300 - h, ky));
+  x.fillStyle = "white";
+  x.fillRect(0, 0, 300, 300);
+  x.drawImage(kImg, kx, ky, w, h);
+  if (mduara) {
+    x.fillStyle = "rgba(0,0,0,0.55)";
+    x.beginPath();
+    x.rect(0, 0, 300, 300);
+    x.arc(150, 150, 150, 0, Math.PI * 2, true);
+    x.fill();
+  }
+}
+
+el("wFaili").onchange = function () {
+  var f = el("wFaili").files[0];
+  if (!f) { return; }
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    kImg = img;
+    var k = 300 / Math.min(img.width, img.height);
+    kx = (300 - img.width * k) / 2;
+    ky = (300 - img.height * k) / 2;
+    el("kataKuza").value = 1;
+    el("kataKuza").dataset.zamani = 1;
+    kataBox.style.display = "block";
+    choraKata(el("kataC"), true);
+    el("wFaili").value = "";
+  };
+  img.onerror = function () { alert("Chagua faili la picha."); };
+  img.src = url;
+};
+
+el("kataKuza").oninput = function () {
+  var mpya = Number(el("kataKuza").value), uwiano = mpya / Number(el("kataKuza").dataset.zamani);
+  kx = 150 - (150 - kx) * uwiano;
+  ky = 150 - (150 - ky) * uwiano;
+  el("kataKuza").dataset.zamani = mpya;
+  choraKata(el("kataC"), true);
+};
+
+el("kataC").onpointerdown = function (e) {
+  kidole = { x: e.clientX, y: e.clientY };
+  el("kataC").setPointerCapture(e.pointerId);
+};
+el("kataC").onpointermove = function (e) {
+  if (!kidole) { return; }
+  var uwiano = 300 / el("kataC").clientWidth;
+  kx += (e.clientX - kidole.x) * uwiano;
+  ky += (e.clientY - kidole.y) * uwiano;
+  kidole = { x: e.clientX, y: e.clientY };
+  choraKata(el("kataC"), true);
+};
+el("kataC").onpointerup = el("kataC").onpointercancel = function () { kidole = null; };
+
+function fungaKata() { kataBox.style.display = "none"; kImg = null; kidole = null; }
+
+el("kataSawa").onclick = function () {
+  var c = document.createElement("canvas");
+  c.width = c.height = 300;
+  choraKata(c, false);
+  hifadhiPicha(c.toDataURL("image/jpeg", 0.85));
+  fungaKata();
+};
+el("kataGhairi").onclick = fungaKata;
+
+var onyeshaKataAwali = onyesha;
+onyesha = function (ukurasa) {
+  fungaKata();
+  onyeshaKataAwali(ukurasa);
+};
