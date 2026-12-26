@@ -2382,6 +2382,136 @@ kitufe(sehemuNakala, "🧹 Futa data za majaribio", function () {
   alert("Data za majaribio zimefutwa.");
   location.reload();
 });
+/* ===== MUONEKANO BORA: LOGIN HADI NDANI ===== */
+var logoC = document.createElement("canvas");
+logoC.width = logoC.height = 200;
+chora_logo(logoC.getContext("2d"), 0, 0, 200);
+var logoURL = logoC.toDataURL("image/png");
+
+var sura = document.createElement("style");
+sura.textContent = [
+  "body{background:#eef4f0;max-width:620px;margin:0 auto;padding:0 12px 90px;font-family:system-ui,sans-serif}",
+  "h1{position:sticky;top:0;z-index:3;margin:0 -12px 14px;padding:16px 60px 16px 64px;font-size:19px;line-height:1.3;background:#0b6b3a url(" + logoURL + ") no-repeat 14px center/40px;box-shadow:0 3px 10px rgba(0,0,0,.18)}",
+  "#kitufeMenyu{position:fixed;top:6px;right:max(6px,calc(50% - 304px));z-index:4}",
+  "h2{font-size:21px;margin:6px 0 14px}",
+  "h3{font-size:16px;color:#0b6b3a;border-left:5px solid #0b6b3a;padding-left:8px;margin:20px 0 10px}",
+  "input,select,textarea{margin:4px 0;min-height:46px}",
+  "input:focus,select:focus,textarea:focus{outline:2px solid #0b6b3a}",
+  "input:not([type=checkbox]):not([type=file]),select{width:100%}",
+  "input.siri-pana{width:calc(100% - 118px)!important}",
+  "button{min-height:44px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}",
+  "button:active{transform:scale(.97)}",
+  "button:disabled{opacity:.45}",
+
+  "#kuingia,.kadiKubwa{background:white;border-radius:18px;padding:20px 16px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin-top:24px}",
+  "#kuingia br,.kadiKubwa br{display:none}",
+  "#kuingia>p:first-of-type{text-align:center;font-size:17px;color:#555}",
+  "#kuingia::before{content:'';display:block;width:92px;height:92px;margin:0 auto;background:url(" + logoURL + ") center/contain no-repeat}",
+  "#kuingia>button[onclick='ingia()'],#kuingia button#sHifadhi,#aHifadhi{width:100%;margin:12px 0 4px;font-size:17px}",
+  "#kuingia .kiungo{background:none;color:#0b6b3a;box-shadow:none;width:100%;text-decoration:underline}",
+  "#ujumbe,#aUjumbe{color:#c62828;text-align:center}",
+
+  ".karibu{background:linear-gradient(135deg,#0b6b3a,#1b8f55);color:white;border-radius:16px;padding:14px 16px;margin-bottom:12px}",
+  ".karibu p{margin:3px 0}",
+  ".takwimu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}",
+  ".takwimu div{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 4px;text-align:center;font-size:11px}",
+  ".takwimu b{display:block;font-size:15px}",
+  "#mkuu>h2{display:none}",
+  ".vigae button{border-radius:16px;box-shadow:0 3px 8px rgba(0,0,0,.18)}",
+
+  ".kadiOrodha p,#orodhaMadeni>p,#orodhaGharama>p,#orodhaKikapu>p,#rkOrodha p,#wOrodha>p,#majinaYote>p,#orodhaHasara>p,.tahadhari>p,#fRipoti>div,#ripoti>p,#sOrodha>p{background:white;border-radius:12px;padding:10px 12px;margin:8px 0;box-shadow:0 1px 5px rgba(0,0,0,.08);line-height:1.5}",
+  "#fRipoti>div{border:0!important}",
+  "#sOrodha>p input{width:96px!important;margin-left:8px}",
+  ".matokeo button{background:white;color:#222;border:1px solid #cfe0d5}",
+  "#jumla{font-size:20px;font-weight:bold;color:#0b6b3a}",
+  "#wekaKikapu{width:100%;margin:8px 0;background:#b45309}",
+  "#uza,#sLinganisha,#wekaGharama,#wOngeza,#pHifadhi,button[onclick='hifadhi()']{width:100%;margin:10px 0;font-size:17px}",
+  "#leo{background:#0b6b3a;color:white;border-radius:12px;padding:12px;margin-top:14px;font-weight:bold}",
+  "#leo:empty{display:none}",
+  "#wPicha{display:block;margin:0 auto}",
+  "#wMaelezo{text-align:center}",
+
+  ".tabo{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}",
+  ".tabo button{margin:0;padding:8px 2px;font-size:12px;background:white;color:#0b6b3a}",
+  ".tabo button.hai{background:#0b6b3a;color:white}",
+
+  "#rudiMauzo,#rudiGharama,#rudiMadeni,#rudiRisiti,#rudiChati,#fRudi,#sRudi,#rkRudi,#wRudi,#dawa>button[onclick]{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:620px;min-height:52px;z-index:4;border-radius:16px 16px 0 0;font-size:16px;box-shadow:0 -3px 12px rgba(0,0,0,.2)}",
+  "input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle}",
+  "#dawa br{display:none}",
+  "#fomuDawa label{display:block;margin:6px 0}"
+].join("\n");
+document.head.appendChild(sura);
+
+sahau.className = "kiungo";
+ukA.className = "kadiKubwa";
+Array.from(document.querySelectorAll("button")).forEach(function (b) {
+  if (b.textContent.indexOf("👁") === 0 && b.previousElementSibling) { b.previousElementSibling.classList.add("siri-pana"); }
+});
+orodha.className = "kadiOrodha";
+sehemuTahadhari.className = "tahadhari";
+tahadhariDeni.className = "tahadhari";
+matokeo.className = matokeoKundi.className = "matokeo";
+
+/* Ukurasa mkuu: salamu na muhtasari wa leo */
+var karibu = document.createElement("div");
+karibu.className = "karibu";
+el("mkuu").insertBefore(karibu, vigae);
+el("mkuu").insertBefore(tahadhariDeni, vigae.nextSibling);
+
+function jazaKaribu() {
+  karibu.innerHTML = "";
+  mstari(karibu, "Habari, " + aliyeingia.jina + " 👋").style.fontSize = "19px";
+  mstari(karibu, new Date().toLocaleDateString("sw-TZ", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+  if (!aliyeingia.mwenye) { return; }
+  var leo = mauzoZote.filter(function (m) { return m.siku === siku(); });
+  var risiti = {}, mauzo = 0;
+  leo.forEach(function (m) { risiti[m.risiti] = 1; mauzo += m.jumla; });
+  var madeni = madeniZote.reduce(function (a, d) { return a + Math.max(0, d.deni); }, 0);
+  var t = document.createElement("div");
+  t.className = "takwimu";
+  [["Mauzo leo", mauzo.toLocaleString()], ["Risiti leo", Object.keys(risiti).length], ["Madeni yote", madeni.toLocaleString()]].forEach(function (x) {
+    var d = document.createElement("div"), b = document.createElement("b");
+    d.textContent = x[0];
+    b.textContent = x[1];
+    d.appendChild(b);
+    t.appendChild(d);
+  });
+  karibu.appendChild(t);
+}
+
+/* Ukurasa wa Dawa: sehemu nne */
+var ukDawa = el("dawa");
+ukDawa.querySelector("h2").textContent = "Dawa";
+var rudiDawa = ukDawa.querySelector('button[onclick="onyesha(\'mkuu\')"]');
+var vichwaD = ["📋 Orodha", "➕ Ongeza", "📦 Batch", "⚠️ Onyo"];
+var kurasaD = vichwaD.map(function () { return document.createElement("div"); });
+var zoteD = Array.from(ukDawa.childNodes).filter(function (n) { return n !== rudiDawa && n.tagName !== "H2"; });
+zoteD.forEach(function (n) {
+  var i = 1;
+  if (n === tafutaDawa || n === orodha) { i = 0; }
+  else if (n === sehemuMz) { i = 2; }
+  else if (n === eneo || n === sehemuHasara) { i = 3; }
+  kurasaD[i].appendChild(n);
+});
+var taboD = document.createElement("div");
+taboD.className = "tabo";
+function funguaTabo(i) {
+  kurasaD.forEach(function (k, n) { k.style.display = n === i ? "" : "none"; });
+  Array.from(taboD.children).forEach(function (b, n) { b.className = n === i ? "hai" : ""; });
+}
+vichwaD.forEach(function (jina, i) { kitufe(taboD, jina, function () { funguaTabo(i); }); });
+ukDawa.appendChild(taboD);
+kurasaD.forEach(function (k) { ukDawa.appendChild(k); });
+ukDawa.appendChild(rudiDawa);
+funguaTabo(0);
+
+var onyeshaSura = onyesha;
+onyesha = function (ukurasa) {
+  onyeshaSura(ukurasa);
+  window.scrollTo(0, 0);
+  if (ukurasa === "dawa") { funguaTabo(0); }
+  if (ukurasa === "mkuu" && aliyeingia) { jazaKaribu(); }
+};
 
 var ingiaN = ingia;
 ingia = function () {
