@@ -1908,3 +1908,110 @@ onyeshaHaliB();
 
 /* Simu mpya: rejesha kabla ya kufungua akaunti */
 chaguaFailiLaBackup(ukA, "Una backup? Ichague hapa badala ya kufungua akaunti mpya:");
+/* ===== MPANGIO MPYA: RANGI, VIALAMA NA MENYU ☰ ===== */
+var mtindoM = document.createElement("style");
+mtindoM.textContent = [
+  "body{font-family:sans-serif;background:#f2f7f4;color:#222}",
+  "h1{background:#0b6b3a;color:white;margin:-8px -8px 12px;padding:18px 62px 18px 16px;font-size:20px;min-height:24px}",
+  "h2{color:#0b6b3a}",
+  "input,select,textarea{font-size:16px;padding:10px;border:1px solid #b7cfc0;border-radius:10px;background:white;max-width:100%;box-sizing:border-box}",
+  "button{font-size:15px;padding:10px 14px;margin:3px;border:0;border-radius:10px;background:#0b6b3a;color:white}",
+  "button[data-aina=rudi]{background:#667085}",
+  "button[data-aina=futa]{background:#c62828}",
+  "button[data-ik]::before{content:attr(data-ik) ' '}",
+  "button[data-aina=ikoni]{display:inline-block;width:96px;min-height:80px;padding:8px 4px;font-size:11px;vertical-align:top;background:white;color:#222;border:1px solid #b7cfc0}",
+  "button[data-aina=ikoni]::before{display:block;font-size:30px}",
+  "#mkuu>br,#menyuM br,#jopoB br{display:none}",
+  ".vigae{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}",
+  ".vigae button{margin:0;min-height:92px;padding:10px 4px;font-size:13px;font-weight:bold}",
+  ".vigae button::before{display:block;font-size:32px;margin-bottom:4px}",
+  "#kitufeMenyu{position:absolute;top:8px;right:8px;font-size:26px;background:transparent;padding:6px 12px}",
+  "#pazia{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:none;z-index:5}",
+  "#menyuM{position:fixed;top:0;bottom:0;right:0;width:70%;background:white;padding:16px 10px;display:none;z-index:6;overflow:auto}",
+  "#menyuM button{display:block;width:100%;margin:0 0 10px;text-align:left;font-size:17px;padding:14px;background:#e8f5ee;color:#0b6b3a}",
+  "#mkuu[data-menyu=wazi] #pazia,#mkuu[data-menyu=wazi] #menyuM{display:block}",
+  ".jopoM{display:none}",
+  "#mkuu[data-jopo=wauzaji] #jopoW,#mkuu[data-jopo=backup] #jopoB{display:block}",
+  "#mkuu[data-jopo=wauzaji]>:not(#jopoW):not(h2),#mkuu[data-jopo=backup]>:not(#jopoB):not(h2){display:none!important}"
+].join("\n");
+document.head.appendChild(mtindoM);
+
+var VIALAMA = { "Mauzo": "🛒", "Dawa": "💊", "Matumizi": "💸", "Madeni": "📒", "Risiti": "🧾", "Chati": "📊", "Toka": "🚪",
+  "Rudi": "⬅️", "Funga": "✖️", "Ghairi": "✖️", "Futa": "🗑️", "Ondoa": "❌", "Lipa": "💵", "Kumbusha": "🔔", "Nakili risiti": "📋" };
+
+function pambaKitufe(b) {
+  if (b.dataset.tayari) { return; }
+  b.dataset.tayari = "1";
+  var t = b.textContent.trim();
+  var m = t.match(/^(⬇️|🖼️|📄|📤|💬|✉️|📲|🖨️|💾|🔧|🔒|📋|👤)\s*(.+)$/u);
+  if (m) {
+    b.dataset.ik = m[1];
+    b.textContent = m[2];
+    if ("🔧🔒📋👤".indexOf(m[1]) === -1) { b.dataset.aina = "ikoni"; }
+  } else if (VIALAMA[t]) {
+    b.dataset.ik = VIALAMA[t];
+  }
+  if (t === "Rudi" || t === "Funga" || t === "Ghairi") { b.dataset.aina = "rudi"; }
+  if (t.indexOf("Futa") === 0 || t.indexOf("Ondoa") === 0) { b.dataset.aina = "futa"; }
+}
+function pambaVyote() { Array.from(document.querySelectorAll("button")).forEach(pambaKitufe); }
+
+var mkuuM = el("mkuu");
+var vigae = document.createElement("div");
+vigae.className = "vigae";
+var rangiM = ["#0b6b3a", "#1565c0", "#b45309", "#6a1b9a", "#00838f", "#ad1457", "#455a64", "#2e7d32", "#5d4037"];
+var vitufeVikuu = Array.from(mkuuM.children).filter(function (c) {
+  return c.tagName === "BUTTON" && c.textContent !== "Toka" && c.textContent.indexOf("Wasifu") === -1;
+});
+var kitufeToka = mkuuM.querySelector('[onclick="toka()"]');
+var kitufeWasifu = Array.from(mkuuM.children).find(function (c) { return c.tagName === "BUTTON" && c.textContent.indexOf("Wasifu") !== -1; });
+mkuuM.insertBefore(vigae, vitufeVikuu[0]);
+vitufeVikuu.forEach(function (b, n) { b.style.background = rangiM[n % rangiM.length]; vigae.appendChild(b); });
+
+function funikaM(sehemu, id) {
+  var j = document.createElement("div");
+  j.id = id;
+  j.className = "jopoM";
+  kitufe(j, "Rudi", function () { delete mkuuM.dataset.jopo; });
+  j.appendChild(sehemu);
+  mkuuM.appendChild(j);
+}
+funikaM(sehemuW, "jopoW");
+funikaM(sehemuNakala, "jopoB");
+
+var kitufeMenyu = document.createElement("button");
+kitufeMenyu.id = "kitufeMenyu";
+kitufeMenyu.textContent = "☰";
+var pazia = document.createElement("div");
+pazia.id = "pazia";
+var menyuM = document.createElement("div");
+menyuM.id = "menyuM";
+mkuuM.appendChild(kitufeMenyu);
+mkuuM.appendChild(pazia);
+mkuuM.appendChild(menyuM);
+function fungaMenyu() { delete mkuuM.dataset.menyu; }
+kitufeMenyu.onclick = function () { mkuuM.dataset.menyu = "wazi"; };
+pazia.onclick = fungaMenyu;
+
+if (kitufeWasifu) { menyuM.appendChild(kitufeWasifu); kitufeWasifu.addEventListener("click", fungaMenyu); }
+function kipengele(maandishi, jopo) {
+  kitufe(menyuM, maandishi, function () { fungaMenyu(); mkuuM.dataset.jopo = jopo; });
+  return menyuM.lastElementChild;
+}
+var mWauzaji = kipengele("👥 Wauzaji", "wauzaji");
+var mBackup = kipengele("💾 Backup", "backup");
+mWauzaji.dataset.tayari = mBackup.dataset.tayari = "1";
+menyuM.appendChild(kitufeToka);
+kitufeToka.addEventListener("click", fungaMenyu);
+
+var onyeshaM = onyesha;
+onyesha = function (ukurasa) {
+  fungaMenyu();
+  delete mkuuM.dataset.jopo;
+  onyeshaM(ukurasa);
+  var mwenye = aliyeingia && aliyeingia.mwenye;
+  mWauzaji.style.display = mBackup.style.display = mwenye ? "" : "none";
+};
+
+pambaVyote();
+new MutationObserver(pambaVyote).observe(document.body, { childList: true, subtree: true });
