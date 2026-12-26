@@ -1698,3 +1698,125 @@ el("sTarehe").onchange = function () {
     kitufe(div, "📑 Pata ripoti", function () { ripotiHesabu(mistariYaRekodi(zaSiku[n])); });
   });
 };
+/* ===== UREMBO WA RIPOTI YA HESABU (LOGO NA JEDWALI) ===== */
+function mistariIliyokatwa(mistari) { return mistari; }
+
+function somaRipoti(mistari) {
+  var yote = mistari.join("\n");
+  function pata(re) { var m = yote.match(re); return m ? m[1].trim() : ""; }
+  var vitu = [];
+  mistari.forEach(function (s) {
+    var m = s.match(/^(?:🔴 |🟠 )?(.*?): mfumo (\d+), zipo (\d+)/u);
+    if (m) { vitu.push({ jina: m[1], mfumo: Number(m[2]), zipo: Number(m[3]) }); }
+  });
+  return {
+    tarehe: pata(/Tarehe: (.*)/), nani: pata(/Aliyehesabu: (.*)/),
+    idadi: pata(/Zilizohesabiwa: ([^|\n]+)/), upungufu: pata(/Upungufu: (TZS [\d.,]+)/), ziada: pata(/Ziada: (TZS [\d.,]+)/),
+    sababu: pata(/Sababu: (.*)/), imethibitishwa: yote.indexOf("HAIJATHIBITISHWA") === -1, vitu: vitu
+  };
+}
+
+function ukurasaWaRipoti(r, vitu, kwanza, mwisho, urefu, namba, jumlaKurasa) {
+  var c = document.createElement("canvas"), x = c.getContext("2d"), kijani = "#0b6b3a";
+  c.width = 1240;
+  c.height = urefu;
+  function sanduku(kushoto, juu, upana, kimo, rangi) { x.fillStyle = rangi; x.fillRect(kushoto, juu, upana, kimo); }
+  function andika(t, kushoto, juu, ukubwa, nene, rangi, upande, upana) {
+    x.font = (nene ? "bold " : "") + ukubwa + "px sans-serif";
+    x.fillStyle = rangi || "#111";
+    x.textAlign = upande || "left";
+    x.fillText(t, kushoto, juu, upana || 1080);
+  }
+
+  sanduku(0, 0, 1240, urefu, "white");
+  x.strokeStyle = kijani; x.lineWidth = 6; x.strokeRect(25, 25, 1190, urefu - 50);
+  sanduku(25, 25, 1190, 215, "#e8f5ee");
+  chora_logo(x, 75, 52, 160);
+  andika(akaunti.duka.toUpperCase(), 270, 105, 48, true, kijani, "left", 890);
+  andika("Duka la Dawa Muhimu", 270, 150, 30, false, "#111", "left", 890);
+  andika((akaunti.anwani ? akaunti.anwani + " | " : "") + "Simu: " + akaunti.simu, 270, 195, 28, false, "#333", "left", 890);
+  sanduku(25, 240, 1190, 80, kijani);
+  andika("RIPOTI YA KUHESABU STOCK", 620, 293, 40, true, "white", "center");
+  andika("Tarehe: " + r.tarehe, 80, 375, 30, true, "#111", "left", 540);
+  andika("Aliyehesabu: " + r.nani, 1160, 375, 30, true, "#111", "right", 500);
+
+  var y = 410;
+  if (kwanza) {
+    [["ZILIZOHESABIWA", r.idadi, "#e3f2fd", "#0d47a1"], ["UPUNGUFU", r.upungufu, "#fdecea", "#b71c1c"],
+      ["ZIADA", r.ziada, "#fff3e0", "#b45309"]].forEach(function (k, n) {
+      var kushoto = 80 + n * 367;
+      sanduku(kushoto, y, 346, 140, k[2]);
+      sanduku(kushoto, y, 346, 10, k[3]);
+      andika(k[0], kushoto + 173, y + 55, 26, true, k[3], "center", 320);
+      andika(k[1], kushoto + 173, y + 110, 36, true, "#111", "center", 320);
+    });
+    y += 180;
+  }
+
+  sanduku(80, y, 1080, 60, kijani);
+  andika("DAWA", 100, y + 40, 26, true, "white");
+  andika("MFUMO", 830, y + 40, 26, true, "white", "right");
+  andika("ZILIZOPO", 990, y + 40, 26, true, "white", "right");
+  andika("TOFAUTI", 1140, y + 40, 26, true, "white", "right");
+  y += 60;
+  vitu.forEach(function (v, n) {
+    var t = v.zipo - v.mfumo;
+    sanduku(80, y, 1080, 56, n % 2 ? "#f4f6f5" : "white");
+    sanduku(80, y + 55, 1080, 1, "#ccc");
+    andika(v.jina, 100, y + 38, 27, false, "#111", "left", 600);
+    andika(String(v.mfumo), 830, y + 38, 28, false, "#111", "right");
+    andika(String(v.zipo), 990, y + 38, 28, false, "#111", "right");
+    andika((t > 0 ? "+" : "") + t, 1140, y + 38, 28, true, t < 0 ? "#b71c1c" : "#b45309", "right");
+    y += 56;
+  });
+  if (!r.vitu.length) { andika("Hakuna tofauti. Stock iko sawa.", 620, y + 55, 30, true, kijani, "center"); }
+
+  if (mwisho) {
+    var j = urefu - 340, maneno = ("Sababu: " + (r.sababu || "................................................")).split(" "), m = "";
+    x.font = "28px sans-serif";
+    maneno.forEach(function (neno) {
+      var jaribu = m ? m + " " + neno : neno;
+      if (m && x.measureText(jaribu).width > 1060) { andika(m, 80, j, 28); m = neno; j += 38; } else { m = jaribu; }
+      x.font = "28px sans-serif";
+    });
+    andika(m, 80, j, 28);
+    var rangi = r.imethibitishwa ? kijani : "#b71c1c";
+    x.strokeStyle = rangi; x.lineWidth = 4; x.strokeRect(370, urefu - 250, 500, 70);
+    andika(r.imethibitishwa ? "✔ IMETHIBITISHWA" : "HAIJATHIBITISHWA", 620, urefu - 203, 34, true, rangi, "center", 470);
+    andika("Sahihi ya aliyehesabu: ....................", 80, urefu - 120, 26, false, "#111", "left", 520);
+    andika("Sahihi ya mmiliki: ....................", 1160, urefu - 120, 26, false, "#111", "right", 500);
+  }
+  andika("Ukurasa " + namba + " kati ya " + jumlaKurasa, 620, urefu - 55, 22, false, "#666", "center");
+  return c;
+}
+
+/* Picha: ripoti nzima kwenye picha moja */
+function chorwa(mistari) {
+  var r = somaRipoti(mistari);
+  return ukurasaWaRipoti(r, r.vitu, true, true, Math.max(1754, 650 + r.vitu.length * 56 + 440), 1, 1);
+}
+
+/* PDF: kurasa za A4 (dawa 12 ukurasa wa kwanza, 16 kurasa zinazofuata) */
+function pdfYaRipoti(mistari) {
+  var r = somaRipoti(mistari), kurasa = [r.vitu.slice(0, 12)], n;
+  for (n = 12; n < r.vitu.length; n += 16) { kurasa.push(r.vitu.slice(n, n + 16)); }
+  var vitu = ["<</Type/Catalog/Pages 2 0 R>>", ""], watoto = [];
+  kurasa.forEach(function (orodha, k) {
+    var c = ukurasaWaRipoti(r, orodha, k === 0, k === kurasa.length - 1, 1754, k + 1, kurasa.length);
+    var jpg = atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]);
+    var p = vitu.length + 1, amri = "q 595 0 0 842 0 0 cm /P Do Q";
+    watoto.push(p + " 0 R");
+    vitu.push("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</P " + (p + 1) + " 0 R>>>>/Contents " + (p + 2) + " 0 R>>",
+      "<</Type/XObject/Subtype/Image/Width " + c.width + "/Height " + c.height +
+        "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + jpg.length + ">>\nstream\n" + jpg + "\nendstream",
+      "<</Length " + amri.length + ">>\nstream\n" + amri + "\nendstream");
+  });
+  vitu[1] = "<</Type/Pages/Kids[" + watoto.join(" ") + "]/Count " + watoto.length + ">>";
+  var pdf = "%PDF-1.4\n", nafasi = [];
+  vitu.forEach(function (v, i) { nafasi.push(pdf.length); pdf += (i + 1) + " 0 obj\n" + v + "\nendobj\n"; });
+  var xr = pdf.length;
+  pdf += "xref\n0 " + (vitu.length + 1) + "\n0000000000 65535 f \n";
+  nafasi.forEach(function (a) { pdf += ("000000000" + a).slice(-10) + " 00000 n \n"; });
+  pdf += "trailer\n<</Size " + (vitu.length + 1) + "/Root 1 0 R>>\nstartxref\n" + xr + "\n%%EOF";
+  return new Blob([Uint8Array.from(pdf, function (h) { return h.charCodeAt(0); })], { type: "application/pdf" });
+}
