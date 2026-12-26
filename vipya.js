@@ -2015,3 +2015,137 @@ onyesha = function (ukurasa) {
 
 pambaVyote();
 new MutationObserver(pambaVyote).observe(document.body, { childList: true, subtree: true });
+/* ===== USALAMA: OFFLINE, KIKAPU, KUJITOA, NENO LA SIRI ===== */
+
+/* 1. Offline: hifadhi mafaili yote mara ya kwanza */
+if (window.caches) {
+  caches.open("dldm-v1").then(function (c) {
+    ["./", "index.html", "dawa.js", "onyo.js", "mauzo.js", "ondoa.js", "matumizi.js", "tahadhari.js", "nakala.js", "akaunti.js",
+      "madeni.js", "wauzaji.js", "risiti.js", "chati.js", "tuma.js", "maboresho.js", "kikapu.js", "vipya.js"].forEach(function (f) {
+      c.add(f).catch(function () {});
+    });
+  });
+}
+
+/* 2. Ukitoka, kikapu na madirisha yaliyo wazi vinafutwa */
+var onyeshaU = onyesha;
+onyesha = function (ukurasa) {
+  onyeshaU(ukurasa);
+  if (ukurasa !== "kuingia") { return; }
+  kikapu = [];
+  onyeshaKikapu();
+  ["idadiUza", "dozi", "maelekezo", "mteja", "mtejaSimu", "rJina", "rSimu", "siri"].forEach(function (id) { if (el(id)) { el(id).value = ""; } });
+  el("malipo").value = "Taslimu";
+  el("ujumbeMauzo").textContent = "";
+  Array.from(document.body.children).forEach(function (d) { if (d.tagName === "DIV" && d.style.position === "fixed") { d.remove(); } });
+};
+
+/* 3. Kujitoa baada ya dakika 5 bila kugusa */
+var MUDA_WA_KUKAA = 5 * 60 * 1000, mgusoWaMwisho = Date.now();
+function kaguaMuda() {
+  if (aliyeingia && Date.now() - mgusoWaMwisho > MUDA_WA_KUKAA) {
+    toka();
+    el("ujumbe").textContent = "Umetolewa kwa usalama (dakika 5 bila kutumia). Ingia tena.";
+  }
+}
+["pointerdown", "keydown", "input", "scroll"].forEach(function (tukio) {
+  document.addEventListener(tukio, function () { kaguaMuda(); mgusoWaMwisho = Date.now(); }, true);
+});
+document.addEventListener("visibilitychange", kaguaMuda);
+setInterval(kaguaMuda, 15000);
+
+/* 4. Kufunga baada ya kukosea mara nyingi */
+function hali(jina) {
+  try { return JSON.parse(localStorage.getItem(jina)) || { mara: 0, hadi: 0 }; } catch (e) { return { mara: 0, hadi: 0 }; }
+}
+function dakikaZaKusubiri(jina) { return Math.ceil((hali(jina).hadi - Date.now()) / 60000); }
+function umekosea(jina, kikomo, dakika) {
+  var h = hali(jina);
+  h.mara++;
+  if (h.mara >= kikomo) { h.mara = 0; h.hadi = Date.now() + dakika * 60000; }
+  localStorage.setItem(jina, JSON.stringify(h));
+}
+
+var ingiaU = ingia;
+ingia = function () {
+  var d = dakikaZaKusubiri("majaribioKuingia");
+  if (d > 0) { el("ujumbe").textContent = "Umekosea mara nyingi. Subiri dakika " + d + "."; return; }
+  ingiaU();
+  if (!aliyeingia) { umekosea("majaribioKuingia", 5, 5); return; }
+  localStorage.removeItem("majaribioKuingia");
+  mgusoWaMwisho = Date.now();
+  if (aliyeingia.mwenye && akaunti.ilibadilishwa) {
+    alert("TAHADHARI: Neno la siri lilibadilishwa kwa 'Umesahau' tarehe " + akaunti.ilibadilishwa + ". Kama si wewe, libadilishe sasa na utengeneze namba mpya ya dharura.");
+    delete akaunti.ilibadilishwa;
+    tunzaAkaunti();
+  }
+  if (aliyeingia.mwenye && !akaunti.dharura) { onyeshaDharura(); }
+};
+
+/* 5. Namba ya dharura: inahitajika kubadili neno la siri lililosahaulika */
+function safishaNamba(s) { return s.toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+
+function onyeshaDharura() {
+  var namba = kodiMpya() + kodiMpya().slice(0, 2);
+  var d = document.createElement("div");
+  d.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;background:white;overflow:auto;padding:20px;z-index:20";
+  mstari(d, "🔑 NAMBA YAKO YA DHARURA").style.fontWeight = "bold";
+  var p = mstari(d, namba.match(/.{4}/g).join("-"));
+  p.style.cssText = "font-size:28px;font-family:monospace;border:2px dashed #c62828;padding:12px;text-align:center";
+  mstari(d, "Iandike kwenye karatasi SASA na uiweke nyumbani. Usimpe muuzaji. Haitaonyeshwa tena.");
+  mstari(d, "Ukisahau neno la siri na huna namba hii, hutaweza kuingia tena.").style.color = "#c62828";
+  kitufe(d, "✔ Nimeiandika", function () {
+    if (!confirm("Una uhakika umeiandika? Haitaonyeshwa tena.")) { return; }
+    akaunti.dharura = fupisha(namba);
+    tunzaAkaunti();
+    d.remove();
+  });
+  kitufe(d, "Baadaye", function () { d.remove(); });
+  document.body.appendChild(d);
+}
+
+var sDharura = document.createElement("input");
+sDharura.type = "text";
+sDharura.placeholder = "Namba ya dharura (herufi 12)";
+sDharura.setAttribute("autocapitalize", "characters");
+var sDharuraBox = document.createElement("div");
+sDharuraBox.appendChild(sDharura);
+sDharuraBox.appendChild(document.createElement("br"));
+fomuSahau.insertBefore(sDharuraBox, el("sSiri"));
+
+var sahauU = sahau.onclick;
+sahau.onclick = function () {
+  sDharuraBox.style.display = akaunti.dharura ? "" : "none";
+  sahauU();
+};
+
+el("sHifadhi").onclick = function () {
+  var d = dakikaZaKusubiri("majaribioSahau");
+  if (d > 0) { alert("Umekosea mara nyingi. Subiri dakika " + d + "."); return; }
+  var nenoSawa = fupisha(el("sNeno").value.trim().toLowerCase()) === akaunti.kurejesha;
+  var nambaSawa = !akaunti.dharura || fupisha(safishaNamba(sDharura.value)) === akaunti.dharura;
+  if (!nenoSawa || !nambaSawa) { umekosea("majaribioSahau", 3, 60); alert("Taarifa si sahihi."); return; }
+  akaunti.siri = fupisha(el("sSiri").value);
+  akaunti.ilibadilishwa = siku() + " " + new Date().toTimeString().slice(0, 5);
+  tunzaAkaunti();
+  localStorage.removeItem("majaribioSahau");
+  localStorage.removeItem("majaribioKuingia");
+  el("sNeno").value = el("sSiri").value = el("sRudia").value = sDharura.value = "";
+  fomuSahau.style.display = "none";
+  alert("Neno la siri limebadilishwa.");
+};
+
+/* Kwenye Wasifu: tengeneza namba mpya ya dharura */
+var sehemuDh = document.createElement("div");
+kitufe(sehemuDh, "🔑 Namba mpya ya dharura", function () {
+  var siri = prompt("Andika neno lako la siri la sasa:");
+  if (siri === null) { return; }
+  if (fupisha(siri) !== akaunti.siri) { alert("Si sahihi."); return; }
+  onyeshaDharura();
+});
+ukW.insertBefore(sehemuDh, el("wRudi"));
+var onyeshaDh = onyesha;
+onyesha = function (ukurasa) {
+  onyeshaDh(ukurasa);
+  sehemuDh.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
+};
