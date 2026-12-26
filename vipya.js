@@ -1820,3 +1820,13 @@ function pdfYaRipoti(mistari) {
   pdf += "trailer\n<</Size " + (vitu.length + 1) + "/Root 1 0 R>>\nstartxref\n" + xr + "\n%%EOF";
   return new Blob([Uint8Array.from(pdf, function (h) { return h.charCodeAt(0); })], { type: "application/pdf" });
 }
+/* ===== JINA LA DUKA LINAONEKANA BAADA YA KUINGIA TU ===== */
+wekaJinaLaDuka = function () {
+  document.querySelector("h1").textContent = aliyeingia && akaunti ? akaunti.duka.toUpperCase() : "MFUMO WA DUKA LA DAWA";
+};
+var onyeshaJina = onyesha;
+onyesha = function (ukurasa) {
+  onyeshaJina(ukurasa);
+  wekaJinaLaDuka();
+};
+wekaJinaLaDuka();
