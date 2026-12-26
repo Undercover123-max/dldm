@@ -2149,3 +2149,60 @@ onyesha = function (ukurasa) {
   onyeshaDh(ukurasa);
   sehemuDh.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
 };
+/* ===== NAMBA YA DHARURA YA TARAKIMU NNE ===== */
+el("sNeno").placeholder = "Jina lako la mtumiaji";
+sDharura.placeholder = "Namba ya dharura (tarakimu 4)";
+sDharura.setAttribute("inputmode", "numeric");
+sDharura.maxLength = 4;
+fomuSahau.insertBefore(sDharuraBox, el("sSiri"));
+ukW.insertBefore(sehemuDh, el("wRudi"));
+
+onyeshaDharura = function () {
+  var zamani = document.getElementById("dharuraPanel");
+  if (zamani) { zamani.remove(); }
+  var namba = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 10000).slice(1);
+  var d = document.createElement("div");
+  d.id = "dharuraPanel";
+  d.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;background:white;overflow:auto;padding:20px;z-index:20";
+  mstari(d, "🔑 NAMBA YAKO YA DHARURA").style.fontWeight = "bold";
+  var p = mstari(d, namba);
+  p.style.cssText = "font-size:44px;letter-spacing:10px;font-family:monospace;border:2px dashed #c62828;padding:12px;text-align:center";
+  mstari(d, "Iandike kwenye karatasi SASA. Usimpe mtu. Haitaonyeshwa tena.");
+  kitufe(d, "✔ Nimeiandika", function () {
+    if (!confirm("Una uhakika umeiandika?")) { return; }
+    akaunti.dharura4 = fupisha(namba);
+    tunzaAkaunti();
+    d.remove();
+  });
+  kitufe(d, "Baadaye", function () { d.remove(); });
+  document.body.appendChild(d);
+};
+
+sahau.onclick = function () {
+  sDharuraBox.style.display = akaunti.dharura4 ? "" : "none";
+  sahauU();
+};
+
+el("sHifadhi").onclick = function () {
+  var d = dakikaZaKusubiri("majaribioSahau");
+  if (d > 0) { alert("Umekosea mara nyingi. Subiri dakika " + d + "."); return; }
+  if (el("sNeno").value.trim() !== akaunti.jina || (akaunti.dharura4 && fupisha(sDharura.value.trim()) !== akaunti.dharura4)) {
+    umekosea("majaribioSahau", 3, 60);
+    alert("Jina la mtumiaji au namba ya dharura si sahihi.");
+    return;
+  }
+  akaunti.siri = fupisha(el("sSiri").value);
+  akaunti.ilibadilishwa = siku() + " " + new Date().toTimeString().slice(0, 5);
+  tunzaAkaunti();
+  localStorage.removeItem("majaribioSahau");
+  localStorage.removeItem("majaribioKuingia");
+  el("sNeno").value = el("sSiri").value = el("sRudia").value = sDharura.value = "";
+  fomuSahau.style.display = "none";
+  alert("Neno la siri limebadilishwa.");
+};
+
+var ingiaN = ingia;
+ingia = function () {
+  ingiaN();
+  if (aliyeingia && aliyeingia.mwenye && !akaunti.dharura4) { onyeshaDharura(); }
+};
