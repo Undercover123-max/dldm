@@ -1575,3 +1575,126 @@ kitufeS.onclick = function () {
   jengaHesabu();
 };
 el("sRudi").onclick = function () { onyesha("mkuu"); };
+/* ===== RIPOTI YA HESABU: PICHA, PDF, UJUMBE ===== */
+function mistariIliyokatwa(mistari) {
+  var x = document.createElement("canvas").getContext("2d"), safu = [];
+  x.font = "30px sans-serif";
+  mistari.forEach(function (s) {
+    var m = "";
+    s.split(" ").forEach(function (neno) {
+      var jaribu = m ? m + " " + neno : neno;
+      if (m && x.measureText(jaribu).width > 1080) { safu.push(m); m = neno; } else { m = jaribu; }
+    });
+    safu.push(m);
+  });
+  return safu;
+}
+
+function chorwa(safu) {
+  var c = document.createElement("canvas"), x = c.getContext("2d");
+  c.width = 1240;
+  c.height = Math.max(1754, safu.length * 46 + 160);
+  x.fillStyle = "white";
+  x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "#111";
+  x.font = "30px sans-serif";
+  safu.forEach(function (s, i) { x.fillText(s, 80, 110 + i * 46, 1080); });
+  return c;
+}
+
+/* PDF ya kurasa nyingi: kila ukurasa wa A4 unabeba mistari 34 */
+function pdfYaRipoti(mistari) {
+  var kurasa = [], n;
+  for (n = 0; n < mistari.length; n += 34) { kurasa.push(mistari.slice(n, n + 34)); }
+  var vitu = ["<</Type/Catalog/Pages 2 0 R>>", ""], watoto = [];
+  kurasa.forEach(function (ukurasa) {
+    var c = chorwa(ukurasa);
+    var jpg = atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]);
+    var p = vitu.length + 1, amri = "q 595 0 0 842 0 0 cm /P Do Q";
+    watoto.push(p + " 0 R");
+    vitu.push("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</P " + (p + 1) + " 0 R>>>>/Contents " + (p + 2) + " 0 R>>",
+      "<</Type/XObject/Subtype/Image/Width " + c.width + "/Height " + c.height +
+        "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + jpg.length + ">>\nstream\n" + jpg + "\nendstream",
+      "<</Length " + amri.length + ">>\nstream\n" + amri + "\nendstream");
+  });
+  vitu[1] = "<</Type/Pages/Kids[" + watoto.join(" ") + "]/Count " + watoto.length + ">>";
+  var pdf = "%PDF-1.4\n", nafasi = [];
+  vitu.forEach(function (v, i) { nafasi.push(pdf.length); pdf += (i + 1) + " 0 obj\n" + v + "\nendobj\n"; });
+  var xr = pdf.length;
+  pdf += "xref\n0 " + (vitu.length + 1) + "\n0000000000 65535 f \n";
+  nafasi.forEach(function (a) { pdf += ("000000000" + a).slice(-10) + " 00000 n \n"; });
+  pdf += "trailer\n<</Size " + (vitu.length + 1) + "/Root 1 0 R>>\nstartxref\n" + xr + "\n%%EOF";
+  return new Blob([Uint8Array.from(pdf, function (h) { return h.charCodeAt(0); })], { type: "application/pdf" });
+}
+
+function ripotiHesabu(mwili) {
+  var mistari = [akaunti.duka.toUpperCase(), "RIPOTI YA KUHESABU STOCK", "Simu: " + akaunti.simu, "----------------"]
+    .concat(mwili);
+  var safu = mistariIliyokatwa(mistari), andiko = mistari.join("\n"), picha = chorwa(safu).toDataURL("image/png"), pdf = pdfYaRipoti(safu);
+  var jina = "hesabu-" + siku();
+
+  var d = document.createElement("div");
+  d.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;background:white;overflow:auto;padding:10px;z-index:10";
+  function tumaFaili(data, jinaFaili, aina) {
+    var faili = new File([data], jinaFaili, { type: aina });
+    if (navigator.canShare && navigator.canShare({ files: [faili] })) {
+      navigator.share({ files: [faili] }).catch(function () {});
+    } else { alert("Simu imeshindwa kutuma moja kwa moja. Pakua kisha uambatanishe."); }
+  }
+  kitufe(d, "🖼️ Pakua picha", function () { hifadhiFaili(picha, jina + ".png"); });
+  kitufe(d, "📄 Pakua PDF", function () { hifadhiFaili(URL.createObjectURL(pdf), jina + ".pdf"); });
+  kitufe(d, "📤 Tuma picha", function () {
+    var b = atob(picha.split(",")[1]);
+    tumaFaili(Uint8Array.from(b, function (h) { return h.charCodeAt(0); }), jina + ".png", "image/png");
+  });
+  kitufe(d, "📤 Tuma PDF", function () { tumaFaili(pdf, jina + ".pdf", "application/pdf"); });
+  kitufe(d, "💬 Ujumbe WhatsApp", function () { window.open("https://wa.me/?text=" + encodeURIComponent(andiko)); });
+  kitufe(d, "✉️ Ujumbe SMS", function () { window.location.href = "sms:?body=" + encodeURIComponent(andiko); });
+  kitufe(d, "Funga", function () { d.remove(); });
+  var img = document.createElement("img");
+  img.src = picha;
+  img.style.cssText = "width:100%;border:1px solid #999";
+  d.appendChild(img);
+  document.body.appendChild(d);
+}
+
+function mistariYa(sanduku) {
+  return Array.from(sanduku.querySelectorAll("p")).map(function (p) { return p.textContent; });
+}
+
+function mistariYaRekodi(k) {
+  return ["Tarehe: " + k.siku + " " + k.saa, "Aliyehesabu: " + k.nani,
+    "Zilizohesabiwa: " + k.hesabu.zilizohesabiwa,
+    "Upungufu: TZS " + k.hesabu.upungufu.toLocaleString(), "Ziada: TZS " + k.hesabu.ziada.toLocaleString()]
+    .concat(k.hesabu.vitu, k.hesabu.sababu ? ["Sababu: " + k.hesabu.sababu] : [], ["Imethibitishwa."]);
+}
+
+/* Baada ya kulinganisha, na baada ya kuthibitisha */
+var linganishaAwali = el("sLinganisha").onclick;
+el("sLinganisha").onclick = function () {
+  linganishaAwali();
+  var sanduku = el("sMatokeo"), mistari = mistariYa(sanduku);
+  if (!mistari.length) { return; }
+  var thibitisha = Array.from(sanduku.querySelectorAll("button")).find(function (b) { return b.textContent.indexOf("Thibitisha") !== -1; });
+  kitufe(sanduku, "📑 Pata ripoti", function () {
+    ripotiHesabu(["Tarehe: " + siku(), "Aliyehesabu: " + aliyeingia.jina].concat(mistari, ["HAIJATHIBITISHWA bado."]));
+  });
+  var kazi = thibitisha.onclick;
+  thibitisha.onclick = function () {
+    var n = kumbukumbu.length;
+    kazi();
+    if (kumbukumbu.length === n) { return; }
+    var k = kumbukumbu[kumbukumbu.length - 1];
+    kitufe(el("sMatokeo"), "📑 Pata ripoti", function () { ripotiHesabu(mistariYaRekodi(k)); });
+  };
+};
+
+/* Kwenye hesabu zilizopita */
+var historiaAwali = el("sTarehe").onchange;
+el("sTarehe").onchange = function () {
+  historiaAwali();
+  var zaSiku = kumbukumbu.filter(function (k) { return k.hesabu && k.siku === el("sTarehe").value; });
+  Array.from(el("sHistoria").querySelectorAll("div")).forEach(function (div, n) {
+    kitufe(div, "📑 Pata ripoti", function () { ripotiHesabu(mistariYaRekodi(zaSiku[n])); });
+  });
+};
