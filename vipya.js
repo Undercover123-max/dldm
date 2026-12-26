@@ -1830,3 +1830,81 @@ onyesha = function (ukurasa) {
   wekaJinaLaDuka();
 };
 wekaJinaLaDuka();
+/* ===== HATUA 5: BACKUP KAMILI (FAILI) ===== */
+function kusanyaBackup() {
+  var vitu = {};
+  Object.keys(localStorage).forEach(function (k) {
+    if (k !== "rasimuYaHesabu" && k !== "backupMwisho") { vitu[k] = localStorage.getItem(k); }
+  });
+  return JSON.stringify({ mfumo: "DLDM-KAMILI", siku: siku(), duka: akaunti.duka, vitu: vitu });
+}
+
+function rejeshaBackup(andiko) {
+  var data;
+  try { data = JSON.parse(andiko); } catch (e) { data = null; }
+  if (!data || data.mfumo !== "DLDM-KAMILI" || !data.vitu || !data.vitu.akaunti ||
+      !Object.keys(data.vitu).every(function (k) { return typeof data.vitu[k] === "string"; })) {
+    alert("Faili hili si backup kamili ya mfumo."); return;
+  }
+  if (!confirm("Rejesha backup ya " + data.duka + " ya tarehe " + data.siku + "? Taarifa zote zilizopo kwenye simu hii zitabadilishwa.")) { return; }
+  var zamani = {};
+  Object.keys(localStorage).forEach(function (k) { zamani[k] = localStorage.getItem(k); });
+  try {
+    localStorage.clear();
+    Object.keys(data.vitu).forEach(function (k) { localStorage.setItem(k, data.vitu[k]); });
+  } catch (e) {
+    localStorage.clear();
+    Object.keys(zamani).forEach(function (k) { localStorage.setItem(k, zamani[k]); });
+    alert("Imeshindikana (nafasi haitoshi). Taarifa za zamani zimebaki."); return;
+  }
+  alert("Imerejeshwa. Ingia kwa jina na neno la siri la backup hiyo.");
+  location.reload();
+}
+
+function chaguaFailiLaBackup(mahali, maandishi) {
+  var lebo = document.createElement("p");
+  lebo.textContent = maandishi;
+  var faili = document.createElement("input");
+  faili.type = "file";
+  faili.accept = ".txt,text/plain";
+  faili.onchange = function () {
+    if (!faili.files[0]) { return; }
+    var msomaji = new FileReader();
+    msomaji.onload = function () { rejeshaBackup(msomaji.result); faili.value = ""; };
+    msomaji.readAsText(faili.files[0]);
+  };
+  mahali.appendChild(lebo);
+  mahali.appendChild(faili);
+}
+
+/* Ficha backup ya zamani ya kunakili maandishi */
+["tengeneza", "rejesha", "sandukuNakala", "ujumbeNakala"].forEach(function (id) { el(id).style.display = "none"; });
+
+var sehemuB = document.createElement("div");
+var haliB = document.createElement("p");
+function onyeshaHaliB() {
+  var mwisho = localStorage.getItem("backupMwisho");
+  haliB.textContent = mwisho ? "Backup ya mwisho: " + mwisho : "⚠️ Bado hujatengeneza backup kamili.";
+}
+sehemuB.appendChild(haliB);
+
+function failiLaBackup() { return new File([kusanyaBackup()], "backup-dldm-" + siku() + ".txt", { type: "text/plain" }); }
+function andikaTarehe() { localStorage.setItem("backupMwisho", siku()); onyeshaHaliB(); }
+
+kitufe(sehemuB, "💾 Pakua backup", function () {
+  var faili = failiLaBackup();
+  hifadhiFaili(URL.createObjectURL(faili), faili.name);
+  andikaTarehe();
+});
+kitufe(sehemuB, "📤 Tuma backup", function () {
+  var faili = failiLaBackup();
+  if (navigator.canShare && navigator.canShare({ files: [faili] })) {
+    navigator.share({ files: [faili] }).then(andikaTarehe).catch(function () {});
+  } else { alert("Simu imeshindwa kutuma. Bonyeza Pakua backup."); }
+});
+chaguaFailiLaBackup(sehemuB, "Kurejesha: chagua faili la backup");
+sehemuNakala.insertBefore(sehemuB, el("futaZote"));
+onyeshaHaliB();
+
+/* Simu mpya: rejesha kabla ya kufungua akaunti */
+chaguaFailiLaBackup(ukA, "Una backup? Ichague hapa badala ya kufungua akaunti mpya:");
