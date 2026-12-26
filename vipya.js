@@ -1442,3 +1442,136 @@ kitufeF.onclick = function () {
   ripMuuzaji = "";
   funguaF();
 };
+/* ===== HATUA 4: KUHESABU STOCK ===== */
+var ukS = document.createElement("div");
+ukS.style.display = "none";
+ukS.innerHTML = '<h2>Kuhesabu Stock</h2><p>Hesabu dawa dukani na uandike idadi. Acha wazi usiyoihesabu. Usiuze wakati wa kuhesabu.</p>' +
+  '<input type="search" id="sTafuta" placeholder="🔍 Tafuta dawa" style="width:100%"><div id="sOrodha"></div>' +
+  '<button id="sLinganisha">📊 Linganisha</button><div id="sMatokeo"></div>' +
+  '<h3>Hesabu zilizopita</h3><input type="date" id="sTarehe"><div id="sHistoria"></div><br><button id="sRudi">Rudi</button>';
+document.body.appendChild(ukS);
+
+var kitufeS = document.createElement("button");
+kitufeS.textContent = "📋 Hesabu Stock";
+el("mkuu").insertBefore(kitufeS, el("mkuu").querySelector('[onclick="toka()"]'));
+
+var onyeshaH4 = onyesha;
+onyesha = function (ukurasa) {
+  ukS.style.display = "none";
+  onyeshaH4(ukurasa);
+  if (ukurasa === "mkuu") { kitufeS.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none"; }
+};
+
+var rasimu = {};
+try { rasimu = JSON.parse(localStorage.getItem("rasimuYaHesabu")) || {}; } catch (e) {}
+var mistariS = [];
+
+function ufunguoWa(d) { return d.jina + "|" + d.mwisho + "|" + d.kununua; }
+
+function jengaHesabu() {
+  var mahali = el("sOrodha");
+  mahali.innerHTML = "";
+  el("sMatokeo").innerHTML = "";
+  mistariS = dawaZote.slice()
+    .sort(function (a, b) { return a.jina.localeCompare(b.jina) || a.mwisho.localeCompare(b.mwisho); })
+    .map(function (d) {
+      var p = mstari(mahali, d.jina + " (exp " + d.mwisho + "): ");
+      var i = document.createElement("input");
+      i.type = "number";
+      i.min = "0";
+      i.style.width = "80px";
+      i.value = rasimu[ufunguoWa(d)] || "";
+      i.oninput = function () {
+        rasimu[ufunguoWa(d)] = i.value;
+        localStorage.setItem("rasimuYaHesabu", JSON.stringify(rasimu));
+        el("sMatokeo").innerHTML = "";
+      };
+      p.appendChild(i);
+      return { d: d, p: p, i: i };
+    });
+  if (!mistariS.length) { mstari(mahali, "Hakuna dawa."); }
+}
+
+el("sTafuta").oninput = function () {
+  var neno = el("sTafuta").value.trim().toLowerCase();
+  mistariS.forEach(function (m) { m.p.style.display = m.d.jina.toLowerCase().indexOf(neno) === -1 ? "none" : ""; });
+};
+
+el("sLinganisha").onclick = function () {
+  var mahali = el("sMatokeo");
+  mahali.innerHTML = "";
+  var zilizohesabiwa = mistariS.filter(function (m) { return m.i.value !== ""; });
+  if (!zilizohesabiwa.length) { alert("Hujaandika idadi yoyote."); return; }
+  if (zilizohesabiwa.some(function (m) { var q = Number(m.i.value); return !Number.isInteger(q) || q < 0; })) { alert("Kuna idadi isiyo sahihi."); return; }
+  var upungufu = 0, ziada = 0, tofauti = [];
+  zilizohesabiwa.forEach(function (m) {
+    var mfumo = Number(m.d.idadi), ipo = Number(m.i.value), t = ipo - mfumo;
+    if (!t) { return; }
+    var thamani = t * Number(m.d.kununua);
+    if (t < 0) { upungufu -= thamani; } else { ziada += thamani; }
+    tofauti.push({ d: m.d, mfumo: mfumo, ipo: ipo, thamani: thamani });
+    mstari(mahali, (t < 0 ? "🔴 " : "🟠 ") + m.d.jina + " (exp " + m.d.mwisho + "): mfumo " + mfumo + ", zipo " + ipo +
+      ", tofauti " + t + " = TZS " + thamani.toLocaleString());
+  });
+  mstari(mahali, "Zilizohesabiwa: " + zilizohesabiwa.length + " kati ya " + mistariS.length + " | Upungufu: TZS " +
+    upungufu.toLocaleString() + " | Ziada: TZS " + ziada.toLocaleString()).style.fontWeight = "bold";
+  var sababu = document.createElement("input");
+  sababu.placeholder = "Maelezo / sababu (lazima kama kuna tofauti)";
+  sababu.style.width = "100%";
+  mahali.appendChild(sababu);
+  kitufe(mahali, "✔ Thibitisha na urekebishe stock", function () {
+    if (tofauti.length && !sababu.value.trim()) { alert("Andika sababu."); return; }
+    if (!confirm("Rekebisha stock kwa idadi ulizohesabu?")) { return; }
+    tofauti.forEach(function (x) {
+      x.d.idadi = x.ipo;
+      if (x.thamani < 0) {
+        hasaraZote.push({ siku: siku(), jina: x.d.jina + " (upungufu wa stock)", idadi: x.mfumo - x.ipo, thamani: -x.thamani });
+      }
+    });
+    tunza();
+    localStorage.setItem("hasaraZote", JSON.stringify(hasaraZote));
+    kumbukumbu.push({ siku: siku(), saa: new Date().toTimeString().slice(0, 5), nani: aliyeingia.jina,
+      maelezo: "Hesabu ya stock: tofauti " + tofauti.length + ", upungufu TZS " + upungufu.toLocaleString(),
+      hesabu: { zilizohesabiwa: zilizohesabiwa.length, upungufu: upungufu, ziada: ziada, sababu: sababu.value.trim(),
+        vitu: tofauti.map(function (x) { return x.d.jina + ": mfumo " + x.mfumo + ", zipo " + x.ipo; }) } });
+    localStorage.setItem("kumbukumbuStock", JSON.stringify(kumbukumbu));
+    rasimu = {};
+    localStorage.removeItem("rasimuYaHesabu");
+    onyeshaDawa();
+    onyeshaHasara();
+    jengaHesabu();
+    mstari(el("sMatokeo"), "✔ Stock imerekebishwa na ripoti imehifadhiwa.");
+  });
+};
+
+el("sTarehe").onchange = function () {
+  var mahali = el("sHistoria"), tarehe = el("sTarehe").value;
+  mahali.innerHTML = "";
+  if (!tarehe) { return; }
+  var zaSiku = kumbukumbu.filter(function (k) { return k.hesabu && k.siku === tarehe; });
+  if (!zaSiku.length) { mstari(mahali, "Hakuna hesabu siku hii."); return; }
+  zaSiku.forEach(function (k) {
+    var b = document.createElement("button");
+    b.textContent = "▶ " + k.saa + " | " + k.nani;
+    b.style.cssText = "display:block;width:100%;text-align:left;padding:10px";
+    var maelezo = document.createElement("div");
+    maelezo.style.display = "none";
+    mstari(maelezo, "Zilizohesabiwa " + k.hesabu.zilizohesabiwa + " | Upungufu TZS " + k.hesabu.upungufu.toLocaleString() +
+      " | Ziada TZS " + k.hesabu.ziada.toLocaleString());
+    k.hesabu.vitu.forEach(function (v) { mstari(maelezo, v); });
+    if (k.hesabu.sababu) { mstari(maelezo, "Sababu: " + k.hesabu.sababu); }
+    b.onclick = function () { maelezo.style.display = maelezo.style.display === "none" ? "" : "none"; };
+    mahali.appendChild(b);
+    mahali.appendChild(maelezo);
+  });
+};
+
+kitufeS.onclick = function () {
+  if (!aliyeingia.mwenye) { return; }
+  el("mkuu").style.display = "none";
+  ukS.style.display = "block";
+  el("sTafuta").value = el("sTarehe").value = "";
+  el("sHistoria").innerHTML = "";
+  jengaHesabu();
+};
+el("sRudi").onclick = function () { onyesha("mkuu"); };
