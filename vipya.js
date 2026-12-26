@@ -2200,6 +2200,188 @@ el("sHifadhi").onclick = function () {
   fomuSahau.style.display = "none";
   alert("Neno la siri limebadilishwa.");
 };
+/* ===== NAMBA 5 HADI 8: ID, BATCH, MADENI, DATA ZA MAJARIBIO ===== */
+
+/* 5. Kila rekodi ipate ID ya kipekee na muda */
+var manunuziZote = [];
+try { manunuziZote = JSON.parse(localStorage.getItem("manunuziZote")) || []; } catch (e) {}
+funguo.push("manunuziZote");
+
+var ORODHA_ZA_ID = {
+  dawaZote: function () { return dawaZote; }, mauzoZote: function () { return mauzoZote; },
+  madeniZote: function () { return madeniZote; }, matumiziZote: function () { return matumiziZote; },
+  hasaraZote: function () { return hasaraZote; }, kumbukumbuStock: function () { return kumbukumbu; },
+  kufungaZote: function () { return kufungaZote; }, manunuziZote: function () { return manunuziZote; }
+};
+
+function wekaID(orodhaYake, mpya) {
+  var zilizoonekana = {}, imebadilika = false;
+  orodhaYake.forEach(function (r) {
+    var nakala = r.id && zilizoonekana[r.id];
+    if (!r.id || nakala) {
+      r.id = crypto.randomUUID();
+      r.muda = mpya || nakala ? new Date().toISOString() : (r.siku ? r.siku + (r.saa ? "T" + r.saa : "") : "");
+      imebadilika = true;
+    }
+    zilizoonekana[r.id] = true;
+  });
+  return imebadilika;
+}
+
+var hifadhiKawaida = Storage.prototype.setItem;
+Object.keys(ORODHA_ZA_ID).forEach(function (k) {
+  if (wekaID(ORODHA_ZA_ID[k](), false)) { localStorage.setItem(k, JSON.stringify(ORODHA_ZA_ID[k]())); }
+});
+Storage.prototype.setItem = function (k, v) {
+  if (this === window.localStorage && ORODHA_ZA_ID[k]) {
+    var hai = ORODHA_ZA_ID[k]();
+    if (v === JSON.stringify(hai) && wekaID(hai, true)) { v = JSON.stringify(hai); }
+  }
+  hifadhiKawaida.call(this, k, v);
+};
+
+/* 6. Batch number na msambazaji */
+function sandukuJipya(maandishi) {
+  var i = document.createElement("input");
+  i.type = "text";
+  i.placeholder = maandishi;
+  return i;
+}
+var bNamba = sandukuJipya("Batch number (kwenye pakiti)"), bMsambazaji = sandukuJipya("Msambazaji (uliponunua)");
+var bSanduku = document.createElement("div");
+[bNamba, bMsambazaji].forEach(function (i) { bSanduku.appendChild(i); bSanduku.appendChild(document.createElement("br")); bSanduku.appendChild(document.createElement("br")); });
+var kitufeHifadhiDawa = document.querySelector('#dawa button[onclick="hifadhi()"]');
+kitufeHifadhiDawa.parentNode.insertBefore(bSanduku, kitufeHifadhiDawa);
+
+function andikaManunuzi(d, idadi) {
+  manunuziZote.push({ siku: siku(), jina: d.jina, idadi: Number(idadi), kununua: d.kununua, mwisho: d.mwisho,
+    batch: d.batch || "", msambazaji: d.msambazaji || "", nani: aliyeingia.jina });
+  localStorage.setItem("manunuziZote", JSON.stringify(manunuziZote));
+}
+
+var hifadhiDawaAwali = hifadhi;
+hifadhi = function () {
+  var n = dawaZote.length, batch = bNamba.value.trim(), msambazaji = bMsambazaji.value.trim();
+  hifadhiDawaAwali();
+  if (dawaZote.length === n) { bNamba.value = batch; bMsambazaji.value = msambazaji; return; }
+  var d = dawaZote[dawaZote.length - 1];
+  d.batch = batch;
+  d.msambazaji = msambazaji;
+  tunza();
+  andikaManunuzi(d, d.idadi);
+  onyeshaDawa();
+};
+
+ongezaStock = function (d, mahali) {
+  fomu(mahali, [["Idadi mpya iliyoingia", "number", ""], ["Bei ya kununua (TZS)", "number", d.kununua],
+    ["Bei ya kuuza (TZS)", "number", d.kuuza], ["Tarehe ya kuisha ya mzigo huu", "date", ""],
+    ["Batch number", "text", ""], ["Msambazaji", "text", d.msambazaji || ""]], "✔ Ongeza", function (v) {
+    var q = Number(v[0]);
+    if (!Number.isInteger(q) || q <= 0 || !(Number(v[1]) > 0) || !(Number(v[2]) > 0) || !v[3]) { alert("Jaza sehemu zote kwa usahihi."); return; }
+    if (v[3] <= siku()) { alert("Mzigo huu umeisha muda. Usiupokee."); return; }
+    if (Number(v[2]) < Number(v[1]) && !confirm("Bei ya kuuza ni ndogo kuliko ya kununua. Endelea?")) { return; }
+    var mzigo = dawaZote.find(function (x) {
+      return dawaMoja(x, d) && x.mwisho === v[3] && Number(x.kununua) === Number(v[1]) && (x.batch || "") === v[4] && (x.msambazaji || "") === v[5];
+    });
+    if (mzigo) { mzigo.idadi = Number(mzigo.idadi) + q; }
+    else {
+      mzigo = Object.assign({}, d, { idadi: q, kununua: v[1], mwisho: v[3], batch: v[4], msambazaji: v[5] });
+      dawaZote.push(mzigo);
+    }
+    dawaZote.forEach(function (x) { if (dawaMoja(x, d)) { x.kuuza = v[2]; } });
+    tunza();
+    andikaManunuzi(mzigo, q);
+    andikaKumbukumbu("Stock +" + q + " " + d.jina + " (exp " + v[3] + ", batch " + (v[4] || "-") + ", nunua " + v[1] + ", uza " + v[2] + ")");
+    onyeshaDawa();
+  });
+};
+
+haririDawa = function (d, mahali) {
+  fomu(mahali, [["Jina", "text", d.jina], ["Bei ya kununua (batch hii)", "number", d.kununua],
+    ["Bei ya kuuza", "number", d.kuuza], ["Kiwango cha tahadhari", "number", d.chini],
+    ["Tarehe ya kuisha (batch hii)", "date", d.mwisho], ["Batch number", "text", d.batch || ""],
+    ["Msambazaji", "text", d.msambazaji || ""]], "✔ Hifadhi", function (v) {
+    if (!v[0] || !(Number(v[1]) > 0) || !(Number(v[2]) > 0) || v[3] === "" || !(Number(v[3]) >= 0) || !v[4]) { alert("Jaza sehemu zote kwa usahihi."); return; }
+    if (Number(v[2]) < Number(v[1]) && !confirm("Bei ya kuuza ni ndogo kuliko ya kununua. Endelea?")) { return; }
+    var kabla = d.jina + " (nunua " + d.kununua + ", uza " + d.kuuza + ", exp " + d.mwisho + ", batch " + (d.batch || "-") + ")";
+    dawaZote.filter(function (x) { return dawaMoja(x, d); }).forEach(function (x) { x.jina = v[0]; x.kuuza = v[2]; x.chini = v[3]; });
+    d.kununua = v[1];
+    d.mwisho = v[4];
+    d.batch = v[5];
+    d.msambazaji = v[6];
+    tunza();
+    andikaKumbukumbu("Hariri: " + kabla + " → " + v[0] + " (nunua " + v[1] + ", uza " + v[2] + ", exp " + v[4] + ", batch " + (v[5] || "-") + ")");
+    onyeshaDawa();
+  });
+};
+
+/* Batch iandikwe kwenye mauzo, na irudi kwenye batch yake */
+var uzaBatch = el("uza").onclick;
+el("uza").onclick = function () {
+  var n = mauzoZote.length, batch = kikapu.map(function (k) { return k.d.batch || ""; });
+  uzaBatch();
+  if (mauzoZote.length === n) { return; }
+  mauzoZote.slice(n).forEach(function (m, i) { m.batch = batch[i]; });
+  localStorage.setItem("mauzoZote", JSON.stringify(mauzoZote));
+};
+
+var rekebishaAwali = rekebisha;
+rekebisha = function (m, q, sababu, irudi) {
+  var i = dawaZote.findIndex(function (d) { return d.jina === m.jina && d.mwisho === m.exp && (d.batch || "") === (m.batch || ""); });
+  if (i > 0) { dawaZote.unshift(dawaZote.splice(i, 1)[0]); }
+  rekebishaAwali(m, q, sababu, irudi);
+};
+
+/* Tafuta manunuzi na waliouziwa kwa batch */
+var sehemuMz = document.createElement("div");
+var hMz = document.createElement("h3");
+hMz.textContent = "📦 Manunuzi na Batch";
+var tafutaMz = sandukuTafuta("🔍 Andika batch, msambazaji au jina la dawa", onyeshaManunuzi);
+var orodhaMz = document.createElement("div");
+sehemuMz.appendChild(hMz);
+sehemuMz.appendChild(tafutaMz);
+sehemuMz.appendChild(orodhaMz);
+el("dawa").appendChild(sehemuMz);
+
+function onyeshaManunuzi() {
+  var neno = tafutaMz.value.trim().toLowerCase();
+  orodhaMz.innerHTML = "";
+  if (!neno) { return; }
+  function inalingana(x) { return [x.batch || "", x.msambazaji || "", x.jina].join(" ").toLowerCase().indexOf(neno) !== -1; }
+  var zilizonunuliwa = manunuziZote.filter(inalingana);
+  zilizonunuliwa.slice(-30).reverse().forEach(function (x) {
+    mstari(orodhaMz, "📥 " + x.siku + " | " + x.jina + " x" + x.idadi + " | batch " + (x.batch || "-") + " | " + (x.msambazaji || "-") + " | exp " + x.mwisho);
+  });
+  var zilizouzwa = mauzoZote.filter(function (m) { return (m.batch || "").toLowerCase() === neno; });
+  zilizouzwa.forEach(function (m) {
+    mstari(orodhaMz, "📤 " + m.siku + " | " + m.jina + " x" + m.idadi + " | risiti " + m.risiti + " | " + (m.mteja || "mteja hakuandikwa") + " " + (m.mtejaSimu || ""));
+  });
+  if (!zilizonunuliwa.length && !zilizouzwa.length) { mstari(orodhaMz, "Hakuna."); }
+}
+
+/* 7. Admin peke yake abadili siku ya kulipa deni */
+var madeniAdmin = onyeshaMadeni;
+onyeshaMadeni = function () {
+  madeniAdmin();
+  if (aliyeingia && aliyeingia.mwenye) { return; }
+  Array.from(el("orodhaMadeni").querySelectorAll("button")).forEach(function (b) {
+    if (b.textContent === "Badili siku") { b.remove(); }
+  });
+};
+
+/* 8. Futa data za majaribio kabla ya kuanza rasmi */
+kitufe(sehemuNakala, "🧹 Futa data za majaribio", function () {
+  if (localStorage.getItem("backupMwisho") !== siku()) { alert("Kwanza tengeneza backup ya leo (Pakua au Tuma backup)."); return; }
+  var neno = prompt("Hii inafuta mauzo, madeni, matumizi, hasara, hesabu, kufunga siku na manunuzi. Akaunti na wauzaji vinabaki. Andika FUTA kuendelea:");
+  if (neno !== "FUTA") { return; }
+  var naDawa = confirm("Ufute na ORODHA YA DAWA pia?\nOK = futa dawa. Cancel = dawa zibaki.");
+  var zaKufuta = ["mauzoZote", "madeniZote", "matumiziZote", "hasaraZote", "kumbukumbuStock", "kufungaZote", "manunuziZote"];
+  if (naDawa) { zaKufuta.push("dawaZote"); }
+  zaKufuta.forEach(function (k) { localStorage.setItem(k, "[]"); });
+  localStorage.removeItem("rasimuYaHesabu");
+  alert("Data za majaribio zimefutwa.");
+  location.reload();
+});
 
 var ingiaN = ingia;
 ingia = function () {
