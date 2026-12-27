@@ -3072,6 +3072,73 @@ nakiliUkumbusho = function (d) {
     " la tarehe " + d.siku + " kutoka " + akaunti.duka + ". Simu: " + akaunti.simu + ". Asante.";
   window.open("https://wa.me/" + namba + "?text=" + encodeURIComponent(ujumbe), "_blank");
 };
+/* ===== DawaTunza: APP, NA KUMBUSHA DENI (WHATSAPP AU SMS) ===== */
+var JINA_APP = "DawaTunza";
+document.title = JINA_APP;
+
+[["link", { rel: "manifest", href: "manifest.json" }], ["link", { rel: "icon", href: "ikoni.svg" }],
+  ["meta", { name: "theme-color", content: "#0b6b3a" }]].forEach(function (x) {
+  var e = document.createElement(x[0]);
+  Object.keys(x[1]).forEach(function (k) { e.setAttribute(k, x[1][k]); });
+  document.head.appendChild(e);
+});
+
+var jinaDukaAwali = wekaJinaLaDuka;
+wekaJinaLaDuka = function () {
+  jinaDukaAwali();
+  if (!(aliyeingia && akaunti)) { document.querySelector("h1").textContent = JINA_APP; }
+};
+wekaJinaLaDuka();
+
+/* Kitufe cha kuweka app kwenye simu */
+var wekaApp = null;
+var kitufeApp = document.createElement("button");
+kitufeApp.textContent = "📲 Weka DawaTunza kwenye simu";
+kitufeApp.style.cssText = "display:none;width:100%;margin:12px 0;background:#b45309";
+el("kuingia").appendChild(kitufeApp);
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  wekaApp = e;
+  kitufeApp.style.display = "";
+});
+kitufeApp.onclick = function () {
+  if (!wekaApp) { return; }
+  wekaApp.prompt();
+  wekaApp = null;
+  kitufeApp.style.display = "none";
+};
+window.addEventListener("appinstalled", function () { kitufeApp.style.display = "none"; });
+
+/* Kumbusha deni: chagua WhatsApp au SMS */
+nakiliUkumbusho = function (d) {
+  var namba = String(d.simu).replace(/\D/g, "");
+  if (namba.length === 10 && namba.charAt(0) === "0") { namba = "255" + namba.slice(1); }
+  else if (namba.length === 9) { namba = "255" + namba; }
+  if (!/^255\d{9}$/.test(namba)) { ukumbushoWaKunakili(d); return; }
+  var ujumbe = "Habari " + d.mteja + ", unakumbushwa deni la TZS " + d.deni.toLocaleString() +
+    " la tarehe " + d.siku + " kutoka " + akaunti.duka + ". Simu: " + akaunti.simu + ". Asante.";
+
+  var nyuma = document.createElement("div");
+  nyuma.id = "chaguaNjia";
+  nyuma.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center";
+  var sanduku = document.createElement("div");
+  sanduku.style.cssText = "background:white;border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:620px";
+  mstari(sanduku, "Mkumbushe " + d.mteja + " (" + d.simu + ") kwa:").style.fontWeight = "bold";
+  function chaguo(jina, rangi, kazi) {
+    kitufe(sanduku, jina, function () { nyuma.remove(); if (kazi) { kazi(); } });
+    sanduku.lastElementChild.dataset.tayari = "1";
+    sanduku.lastElementChild.style.cssText = "display:block;width:100%;margin:8px 0;min-height:48px;background:" + rangi;
+  }
+  chaguo("💬 WhatsApp", "#128c4a", function () {
+    window.open("https://wa.me/" + namba + "?text=" + encodeURIComponent(ujumbe), "_blank");
+  });
+  chaguo("✉️ SMS (simu ya kawaida)", "#1565c0", function () {
+    window.location.href = "sms:+" + namba + "?body=" + encodeURIComponent(ujumbe);
+  });
+  chaguo("Acha", "#667085");
+  nyuma.appendChild(sanduku);
+  document.body.appendChild(nyuma);
+};
 
 /* 6. Toa pie chart ya dawa kwenye Chati (ipo kwenye Linganisha) */
 var mwenendoAwali = onyeshaMwenendo;
