@@ -3548,3 +3548,28 @@ onyesha = function (ukurasa) {
   onyeshaT3(ukurasa);
   mRipoti.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
 };
+/* ===== KUTOKA ORODHA HADI STOCK ===== */
+var mstariBilaStock = mstariWaDawa;
+mstariWaDawa = function (mahali, jina) {
+  mstariBilaStock(mahali, jina);
+  if (!aliyeingia || !aliyeingia.mwenye) { return; }
+  var b = document.createElement("button");
+  b.textContent = "➕ Stock";
+  b.dataset.tayari = "1";
+  b.onclick = function () {
+    var ipo = dawaZote.some(function (d) { return d.jina.toLowerCase().indexOf(jina.toLowerCase()) === 0; });
+    jopoOrodha.style.display = "none";
+    if (ipo && confirm(jina + " ipo kwenye stock.\nOK = ongeza idadi kwa iliyopo\nCancel = sajili mpya (aina au kipimo kingine)")) {
+      funguaTabo(0);
+      tafutaDawa.value = jina;
+      tafutaDawa.dispatchEvent(new Event("input"));
+      tafutaDawa.scrollIntoView();
+      return;
+    }
+    funguaTabo(1);
+    sandukuJina.value = jina;
+    kagua();
+    sandukuJina.scrollIntoView({ block: "center" });
+  };
+  mahali.lastElementChild.appendChild(b);
+};
