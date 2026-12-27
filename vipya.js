@@ -2929,3 +2929,156 @@ document.addEventListener("click", function (e) {
   e.stopImmediatePropagation();
   alert("Huwezi kufungua. Akaunti yako imefungwa.");
 }, true);
+/* ===== BACK, ULINZI WA KUFUTA, KUFUNGA KIOTOMATIKI, BACKUP, WHATSAPP ===== */
+
+/* 1. Kitufe cha Back cha simu */
+function ukoNdani() {
+  if (!aliyeingia) { return false; }
+  return el("mkuu").style.display === "none" && el("kuingia").style.display === "none" ||
+    !!el("mkuu").dataset.jopo || !!el("mkuu").dataset.menyu;
+}
+document.addEventListener("click", function () {
+  setTimeout(function () {
+    var imewekwa = history.state && history.state.ndani;
+    if (ukoNdani() && !imewekwa) { history.pushState({ ndani: 1 }, ""); }
+    else if (!ukoNdani() && imewekwa) { history.back(); }
+  }, 0);
+}, true);
+window.addEventListener("popstate", function () {
+  if (ukoNdani()) { onyesha("mkuu"); }
+});
+
+/* 2. Futa taarifa zote: backup ya leo + neno la siri la admin */
+function ulizaNenoLaAdmin(kazi) {
+  var nyuma = document.createElement("div");
+  nyuma.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px";
+  var d = document.createElement("div");
+  d.style.cssText = "background:white;border-radius:14px;padding:16px;width:100%;max-width:340px";
+  mstari(d, "⚠️ Unataka kufuta TAARIFA ZOTE. Andika neno la siri la admin.");
+  var s = document.createElement("input");
+  s.type = "password";
+  s.id = "sFutaZote";
+  s.style.width = "100%";
+  d.appendChild(s);
+  kitufe(d, "Endelea", function () {
+    var n = dakikaZaKusubiri("majaribioKuingia");
+    if (n > 0) { alert("Umekosea mara nyingi. Subiri dakika " + n + "."); return; }
+    if (fupisha(s.value) !== akaunti.siri) { umekosea("majaribioKuingia", 5, 5); alert("Neno la siri si sahihi."); return; }
+    nyuma.remove();
+    kazi();
+  });
+  kitufe(d, "Acha", function () { nyuma.remove(); });
+  nyuma.appendChild(d);
+  document.body.appendChild(nyuma);
+}
+el("futaZote").addEventListener("click", function (e) {
+  e.stopImmediatePropagation();
+  if (!aliyeingia || !aliyeingia.mwenye) { return; }
+  if (localStorage.getItem("backupMwisho") !== siku()) { alert("Kwanza tengeneza backup ya leo (Pakua au Tuma backup)."); return; }
+  ulizaNenoLaAdmin(function () { futaZoteHalisi.call(el("futaZote")); });
+}, true);
+var futaZoteHalisi = el("futaZote").onclick;
+el("futaZote").onclick = null;
+
+/* 3. Kufunga siku: kiotomatiki kwa siku zilizosahaulika */
+function fungaZilizosahaulika() {
+  var mwanzo = baadaYaSiku(siku(), -30), zipo = {}, mpya = 0;
+  function andika(tarehe, nani) {
+    if (nani && tarehe < siku() && tarehe >= mwanzo) { zipo[tarehe + "|" + nani] = [tarehe, nani]; }
+  }
+  mauzoZote.forEach(function (m) { andika(m.siku, m.muuzaji); });
+  kumbukumbu.forEach(function (k) { if (k.malipoDeni) { andika(k.siku, k.nani); } });
+  Object.keys(zipo).sort().forEach(function (x) {
+    var tarehe = zipo[x][0], nani = zipo[x][1];
+    if (kufungaZote.some(function (k) { return k.siku === tarehe && k.muuzaji === nani; })) { return; }
+    kufungaZote.push({ siku: tarehe, saa: "23:59", muuzaji: nani, chenji: 0, matumizi: 0,
+      tarajiwa: pesaInayotarajiwa(tarehe, nani), halisi: {}, maelezo: "", otomatiki: true });
+    mpya++;
+  });
+  if (mpya) { localStorage.setItem("kufungaZote", JSON.stringify(kufungaZote)); }
+}
+
+var ripotiKawaida = ripotiAwali;
+ripotiAwali = function () {
+  var k = kufungaZote[0];
+  ripotiKawaida();
+  if (!k || !k.otomatiki) { return; }
+  var div = el("fRipoti").children[1];
+  div.innerHTML = "";
+  mstari(div, k.siku + " | " + k.muuzaji);
+  mstari(div, "⚙️ Imefungwa yenyewe (alisahau kufunga). Pesa hazikuhesabiwa.").style.fontWeight = "bold";
+  Object.keys(k.tarajiwa).forEach(function (j) {
+    if (k.tarajiwa[j]) { mstari(div, j + ": inatarajiwa " + k.tarajiwa[j].toLocaleString()); }
+  });
+  kitufe(div, "Weka pesa alizokuwa nazo", function () {
+    var halisi = {};
+    for (var i = 0; i < njiaZaPesa.length; i++) {
+      var j = njiaZaPesa[i];
+      if (!k.tarajiwa[j]) { continue; }
+      var jibu = prompt(j + " aliyokuwa nayo (bila chenji):");
+      if (jibu === null || jibu.trim() === "" || !(Number(jibu) >= 0)) { return; }
+      halisi[j] = Number(jibu);
+    }
+    k.halisi = halisi;
+    delete k.otomatiki;
+    k.maelezo = "Pesa ziliwekwa na admin " + siku();
+    localStorage.setItem("kufungaZote", JSON.stringify(kufungaZote));
+    onyeshaRipotiF();
+  });
+};
+
+/* Aliyefunga siku hauzi wala kupokea deni hadi kesho */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b || !aliyeingia) { return; }
+  var ya = b.id === "wekaKikapu" || b.id === "uza" || b.textContent === "Pokea" && b.closest("#orodhaMadeni");
+  if (ya && yamefungwa()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    alert("Umeshafunga siku ya leo. Admin afute ufungaji (Funga Siku) ndipo uendelee.");
+  }
+}, true);
+
+/* 4. Ukumbusho wa backup */
+var kumbushaB = document.createElement("div");
+kumbushaB.style.cssText = "background:#fdecea;color:#b71c1c;border-radius:14px;padding:12px;margin:10px 0;font-weight:700";
+el("mkuu").insertBefore(kumbushaB, sehemuTahadhari);
+function onyeshaKumbushaBackup() {
+  var mwisho = localStorage.getItem("backupMwisho");
+  var inahitajika = aliyeingia && aliyeingia.mwenye && (!mwisho || mwisho <= baadaYaSiku(siku(), -7));
+  kumbushaB.style.display = inahitajika ? "" : "none";
+  kumbushaB.innerHTML = "";
+  if (!inahitajika) { return; }
+  mstari(kumbushaB, mwisho ? "⚠️ Backup ya mwisho ni ya " + mwisho + ". Tengeneza nyingine." : "⚠️ Bado hujatengeneza backup.");
+  kitufe(kumbushaB, "Tengeneza sasa", function () { el("mkuu").dataset.jopo = "backup"; });
+  kumbushaB.lastElementChild.style.width = "100%";
+}
+
+var onyeshaKamili = onyesha;
+onyesha = function (ukurasa) {
+  if (ukurasa === "mkuu" && aliyeingia) { fungaZilizosahaulika(); }
+  onyeshaKamili(ukurasa);
+  onyeshaKumbushaBackup();
+};
+
+/* 5. Kumbusha deni kwa WhatsApp */
+var ukumbushoWaKunakili = nakiliUkumbusho;
+nakiliUkumbusho = function (d) {
+  var namba = String(d.simu).replace(/\D/g, "");
+  if (namba.length === 10 && namba.charAt(0) === "0") { namba = "255" + namba.slice(1); }
+  else if (namba.length === 9) { namba = "255" + namba; }
+  if (!/^255\d{9}$/.test(namba)) { ukumbushoWaKunakili(d); return; }
+  var ujumbe = "Habari " + d.mteja + ", unakumbushwa deni la TZS " + d.deni.toLocaleString() +
+    " la tarehe " + d.siku + " kutoka " + akaunti.duka + ". Simu: " + akaunti.simu + ". Asante.";
+  window.open("https://wa.me/" + namba + "?text=" + encodeURIComponent(ujumbe), "_blank");
+};
+
+/* 6. Toa pie chart ya dawa kwenye Chati (ipo kwenye Linganisha) */
+var mwenendoAwali = onyeshaMwenendo;
+onyeshaMwenendo = function () {
+  mwenendoAwali();
+  var h = Array.from(mwenendo.children).find(function (c) { return c.textContent === "Dawa 5 zinazoingiza zaidi"; });
+  if (!h) { return; }
+  while (h.nextSibling && h.nextSibling.tagName !== "H3") { h.nextSibling.remove(); }
+  h.remove();
+};
