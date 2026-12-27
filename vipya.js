@@ -2518,3 +2518,133 @@ ingia = function () {
   ingiaN();
   if (aliyeingia && aliyeingia.mwenye && !akaunti.dharura4) { onyeshaDharura(); }
 };
+/* ===== MPANGILIO WA ORODHA NA KURASA ZOTE ===== */
+var sura2 = document.createElement("style");
+sura2.textContent = [
+  "br{display:none}",
+  "p.kadi{background:white;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.09);line-height:1.4}",
+  ".kichwaK{display:block;font-weight:700;font-size:16px}",
+  ".maelezoK{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}",
+  ".maelezoK span{background:#eef4f0;color:#333;border-radius:8px;padding:4px 8px;font-size:13px}",
+  ".vitendo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}",
+  ".vitendo>button{flex:1 1 0;margin:0;padding:8px 4px;font-size:13px;min-height:42px}",
+  "#lipaFomu{flex-basis:100%}",
+  "#lipaFomu button{width:100%;margin:4px 0}",
+
+  "#wRipoti>p,#sMatokeo>p,#orodhaRisiti>p,#leo+p{background:white;border-radius:12px;padding:10px 12px;margin:8px 0;box-shadow:0 1px 5px rgba(0,0,0,.08)}",
+  "#dawa h3+input+div>p,#sHistoria>div,#rkKumbukumbu>p,.kadiOrodha>p{background:white;border-radius:12px;padding:10px 12px;margin:8px 0;box-shadow:0 1px 5px rgba(0,0,0,.08);font-size:14px}",
+  "#sHistoria p{margin:6px 0}",
+  "#fRipoti>div p{margin:6px 0}",
+  "#orodhaRisiti>p,p[style*='dashed']{background:white!important;border:0!important;border-top:5px solid #0b6b3a!important;border-radius:12px;padding:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.09);font-size:14px}",
+  "#orodhaRisiti>button{width:calc(50% - 8px);margin:0 4px 14px}",
+
+  "#sOrodha>p{display:flex;align-items:center;justify-content:space-between;gap:10px}",
+  "#sOrodha>p input{flex:0 0 90px;width:90px!important;margin:0;text-align:center}",
+  "#sMatokeo>button,#sHistoria button,#fFomu>button,#fRipoti>div>button,#rkFomu>button,#fomuDawa>button{width:100%;margin:5px 0}",
+  "#fRipoti button{width:100%;margin:5px 0}",
+  "#wOndoaPicha,#pHifadhi,#hifadhiAnwani,#wekaOnyo,#ondoaZilizoisha{width:100%;margin:6px 0}",
+  "#jopoB button[data-aina=ikoni]{width:calc(50% - 8px);margin:4px}",
+  ".pana{width:100%;margin:6px 0}",
+  ".risitiM button{width:100%;margin:5px 0}",
+  ".chatiW>p{background:white;border-radius:12px;padding:10px 12px;margin:12px 0 4px;box-shadow:0 1px 5px rgba(0,0,0,.08);font-size:14px}",
+  "#futaZote,#futaMajaribio{width:100%;margin:8px 0;background:#c62828}",
+  ".jopoM>button{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:620px;min-height:52px;z-index:4;border-radius:16px 16px 0 0}",
+
+  ".chatiK{background:white;border-radius:14px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.09)}",
+  ".chatiM{display:grid;grid-template-columns:48px 1fr 76px;align-items:center;gap:8px;margin:7px 0;font-size:13px}",
+  ".chatiM i{display:block;height:14px;border-radius:7px;background:#e8eeea;overflow:hidden}",
+  ".chatiM i b{display:block;height:100%;border-radius:7px}",
+  ".chatiM em{font-style:normal;text-align:right;font-weight:700}"
+].join("\n");
+document.head.appendChild(sura2);
+
+/* Orodha zenye vitufe ziwe kadi: kichwa, maelezo, kisha vitufe kwa mstari */
+var ORODHA_KADI = ".kadiOrodha div>p,#orodhaMadeni>p,#rkOrodha p,#wOrodha>p,#majinaYote>p,#orodhaKikapu>p,#orodhaGharama>p,.tahadhari>p";
+function pangaKadi() {
+  Array.from(document.querySelectorAll(ORODHA_KADI)).forEach(function (p) {
+    var vitufe = Array.from(p.children).filter(function (c) { return c.tagName === "BUTTON"; });
+    if (p.dataset.kadi || !vitufe.length) { return; }
+    p.dataset.kadi = "1";
+    var andiko = Array.from(p.childNodes).filter(function (n) { return n.nodeType === 3; })
+      .map(function (n) { return n.textContent; }).join("").trim();
+    var sehemu = andiko.split(" | ");
+    var na = 0;
+    if (sehemu.length > 1 && /^\d{4}-/.test(sehemu[0])) { na = p.closest("#rkOrodha") ? 2 : 1; }
+    var kichwa = sehemu.splice(na, 1)[0];
+    if (kichwa.indexOf("SUGU") !== -1 && sehemu.length) { kichwa += " · " + sehemu.shift(); }
+    p.textContent = "";
+    p.className = "kadi";
+    var k = document.createElement("span");
+    k.className = "kichwaK";
+    k.textContent = kichwa;
+    p.appendChild(k);
+    if (sehemu.length) {
+      var m = document.createElement("span");
+      m.className = "maelezoK";
+      sehemu.forEach(function (s) {
+        var c = document.createElement("span");
+        c.textContent = s;
+        m.appendChild(c);
+      });
+      p.appendChild(m);
+    }
+    var v = document.createElement("span");
+    v.className = "vitendo";
+    vitufe.forEach(function (b) { v.appendChild(b); });
+    p.appendChild(v);
+  });
+}
+new MutationObserver(pangaKadi).observe(document.body, { childList: true, subtree: true });
+pangaKadi();
+
+/* Chati fupi na nadhifu */
+chora = function (mahali, kichwa, data) {
+  var h = document.createElement("h3");
+  h.textContent = kichwa;
+  mahali.appendChild(h);
+  var kadi = document.createElement("div");
+  kadi.className = "chatiK";
+  data = data.filter(function (d) { return d.kiasi !== 0; });
+  if (!data.length) {
+    kadi.textContent = "Hakuna kitu kwa kipindi hiki.";
+    mahali.appendChild(kadi);
+    return;
+  }
+  var kubwa = Math.max.apply(null, data.map(function (d) { return Math.abs(d.kiasi); }).concat(1));
+  data.forEach(function (d) {
+    var mstariC = document.createElement("div"), jina = document.createElement("span"),
+      njia = document.createElement("i"), mwamba = document.createElement("b"), kiasi = document.createElement("em");
+    mstariC.className = "chatiM";
+    var t = String(d.jina).split("-");
+    jina.textContent = t.length === 3 ? t[2] + "/" + t[1] : t.length === 2 ? t[1] + "/" + t[0].slice(2) : d.jina;
+    mwamba.style.width = (Math.abs(d.kiasi) / kubwa * 100) + "%";
+    mwamba.style.background = d.kiasi < 0 ? "#c62828" : d.rangi;
+    kiasi.textContent = d.kiasi.toLocaleString();
+    njia.appendChild(mwamba);
+    mstariC.appendChild(jina);
+    mstariC.appendChild(njia);
+    mstariC.appendChild(kiasi);
+    kadi.appendChild(mstariC);
+  });
+  mahali.appendChild(kadi);
+};
+
+/* Hatua za mauzo ziwe na vichwa */
+function kichwaH(maandishi, kablaYa) {
+  var h = document.createElement("h3");
+  h.textContent = maandishi;
+  kablaYa.parentNode.insertBefore(h, kablaYa);
+}
+kichwaH("1. Chagua dawa", tafutaUza);
+kichwaH("2. Maelezo na malipo", sehemuDozi);
+kichwaH("3. Kikapu", el("orodhaKikapu"));
+sehemuDozi.querySelector("p").textContent = "Kwenye risiti (si lazima):";
+
+Array.from(sehemuNakala.querySelectorAll("button")).forEach(function (b) {
+  if (b.textContent.indexOf("majaribio") !== -1) { b.id = "futaMajaribio"; }
+});
+
+Array.from(sehemuDh.querySelectorAll("button")).forEach(function (b) { b.classList.add("pana"); });
+fichaMteja.classList.add("pana");
+risitiMpya.classList.add("risitiM");
+mwenendo.classList.add("chatiW");
