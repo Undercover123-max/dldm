@@ -3149,3 +3149,6 @@ onyeshaMwenendo = function () {
   while (h.nextSibling && h.nextSibling.tagName !== "H3") { h.nextSibling.remove(); }
   h.remove();
 };
+/* ===== RUDISHA PIE YA DAWA KWENYE CHATI; FUNGUA MOJA KWA MOJA ===== */
+onyeshaMwenendo = mwenendoAwali;
+document.documentElement.classList.add("tayari");
