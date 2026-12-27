@@ -2845,3 +2845,87 @@ kitufeMauzo.onclick = function () {
   lingD.funga();
   lingD.nje.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
 };
+/* ===== KUSIMAMISHA NA KUONDOA MUUZAJI ===== */
+var sura4 = document.createElement("style");
+sura4.textContent = [
+  "body.imefungwa #mkuu>:not(h2):not(.vigae):not(#ilaniF):not(#kitufeMenyu):not(#pazia):not(#menyuM){display:none!important}",
+  "body.imefungwa .vigae>button{opacity:.5}",
+  "body.imefungwa #menyuM .siriM{display:none!important}",
+  "body.imefungwa .ukW>:not(h2):not(#wPicha):not(#wMaelezo):not(#wRudi){display:none!important}",
+  "#ilaniF{display:none;background:#fdecea;color:#b71c1c;border-radius:14px;padding:14px;margin-bottom:12px;font-weight:700}",
+  "body.imefungwa #ilaniF{display:block}"
+].join("\n");
+document.head.appendChild(sura4);
+
+var ilaniF = document.createElement("div");
+ilaniF.id = "ilaniF";
+el("mkuu").insertBefore(ilaniF, el("mkuu").firstChild);
+ukW.classList.add("ukW");
+mWauzaji.classList.add("siriM");
+mBackup.classList.add("siriM");
+
+function haliYaAliyeingia() {
+  if (!aliyeingia || aliyeingia.mwenye) { return ""; }
+  var w = wauzaji.find(function (x) { return x.jina === aliyeingia.jina; });
+  return w ? w.hali || "" : "ondolewa";
+}
+
+/* Orodha ya wauzaji kwa makundi matatu */
+var wauzajiAwali = onyeshaWauzaji;
+onyeshaWauzaji = function () {
+  wauzajiAwali();
+  var orodha = el("wOrodha");
+  orodha.innerHTML = "";
+  function badili(w, hali, swali) {
+    if (!confirm(swali)) { return; }
+    w.hali = hali;
+    tunzaWauzaji();
+    onyeshaWauzaji();
+  }
+  [["", "✅ Wanaofanya kazi"], ["simamishwa", "⏸️ Waliosimamishwa"], ["ondolewa", "🚫 Walioondolewa"]].forEach(function (k) {
+    var kundi = wauzaji.filter(function (w) { return (w.hali || "") === k[0]; });
+    if (!kundi.length) { return; }
+    var h = document.createElement("h3");
+    h.textContent = k[1];
+    orodha.appendChild(h);
+    kundi.forEach(function (w) {
+      var p = mstari(orodha, w.jina + " ");
+      if (k[0]) {
+        kitufe(p, "Mrudishe", function () { badili(w, "", "Mrudishe " + w.jina + " kazini?"); });
+      } else {
+        kitufe(p, "Simamisha", function () { badili(w, "simamishwa", "Msimamishe " + w.jina + " kwa muda?"); });
+        p.lastElementChild.style.background = "#b45309";
+      }
+      if (k[0] !== "ondolewa") {
+        kitufe(p, "Ondoa", function () { badili(w, "ondolewa", "Mwondoe " + w.jina + " kazini kabisa?"); });
+      }
+    });
+  });
+};
+
+/* Akiwa amefungwa: anaona ukurasa mkuu tu */
+var onyeshaFunga = onyesha;
+onyesha = function (ukurasa) {
+  var hali = haliYaAliyeingia();
+  if (hali && ukurasa !== "kuingia") { ukurasa = "mkuu"; }
+  onyeshaFunga(ukurasa);
+  hali = haliYaAliyeingia();
+  document.body.classList.toggle("imefungwa", !!hali);
+  if (hali) {
+    ilaniF.textContent = "🔒 " + aliyeingia.jina + ", " +
+      (hali === "simamishwa" ? "akaunti yako imesimamishwa." : "umeondolewa kwenye duka hili.") +
+      " Wasiliana na mwenye duka.";
+    Array.from(vigae.children).forEach(function (b) { b.style.display = ""; });
+  }
+};
+
+/* Vitufe vyote vya ukurasa mkuu vinagoma, isipokuwa menyu, Wasifu na Toka */
+document.addEventListener("click", function (e) {
+  if (!haliYaAliyeingia()) { return; }
+  var b = e.target.closest("button");
+  if (!b || !el("mkuu").contains(b)) { return; }
+  if (b === kitufeMenyu || b === kitufeWasifu || b === kitufeToka) { return; }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  alert("Huwezi kufungua. Akaunti yako imefungwa.");
+}, true);
