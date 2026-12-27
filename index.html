@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    html:not(.tayari), html:not(.tayari) body { background: #0b6b3a; }
+    html:not(.tayari) body > * { visibility: hidden; }
+    html:not(.tayari) body::after {
+      content: "DawaTunza"; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 32vh;
+      color: white; font: bold 30px sans-serif;
+      background: url(ikoni.svg) center 38% / 130px no-repeat #0b6b3a;
+    }
+  </style>
+  <script>setTimeout(function () { document.documentElement.classList.add("tayari"); }, 8000);</script>
   <title>Duka Langu</title>
 </head>
 <body>
