@@ -3573,3 +3573,7 @@ mstariWaDawa = function (mahali, jina) {
   };
   mahali.lastElementChild.appendChild(b);
 };
+/* ===== TOA ORODHA RASMI YA 2015 ===== */
+BILA_CHETI = [];
+NA_CHETI = [];
+el("odKundi").querySelector('option[value="DLDM"]').remove();
