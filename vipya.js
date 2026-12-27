@@ -2648,3 +2648,200 @@ Array.from(sehemuDh.querySelectorAll("button")).forEach(function (b) { b.classLi
 fichaMteja.classList.add("pana");
 risitiMpya.classList.add("risitiM");
 mwenendo.classList.add("chatiW");
+/* ===== TAHADHARI ZINAZOELEWEKA, "HAKUNA MATOKEO", PIE CHART ZA KULINGANISHA ===== */
+var sura3 = document.createElement("style");
+sura3.textContent = [
+  ".linganisha{background:white;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.09)}",
+  ".linganisha select,.linganisha button{width:100%;margin:5px 0}",
+  ".duaraK{width:190px;height:190px;border-radius:50%;margin:12px auto}",
+  ".linganisha p{margin:6px 0;font-size:14px}",
+  ".hakuna{color:#c62828;font-weight:700}"
+].join("\n");
+document.head.appendChild(sura3);
+
+/* 1. Tahadhari */
+function tareheFupi(t) { return String(t).split("-").reverse().join("/"); }
+function sikuZilizobaki(t) { return Math.round((new Date(t) - new Date(siku())) / 86400000); }
+
+onyeshaTahadhari = function () {
+  var mpaka = baadaYaSiku(siku(), 90), idadiYake = 0, zilizohesabiwa = [];
+  sehemuTahadhari.innerHTML = "<h3>Tahadhari</h3>";
+  function weka(andiko, rangi) { mstari(sehemuTahadhari, andiko).style.color = rangi; idadiYake++; }
+  dawaZote.forEach(function (d) {
+    if (Number(d.idadi) > 0 && d.mwisho < siku()) {
+      weka("🔴 " + d.jina + " imeisha muda wa matumizi (ime-expire) tarehe " + tareheFupi(d.mwisho) + ". Usiiuze. Zipo " + d.idadi + ".", "#c62828");
+    } else if (Number(d.idadi) > 0 && d.mwisho <= mpaka) {
+      var n = sikuZilizobaki(d.mwisho);
+      weka("🟠 " + d.jina + " inakaribia kuisha muda wa matumizi (ku-expire) tarehe " + tareheFupi(d.mwisho) +
+        (n > 0 ? ". Zimebaki siku " + n + "." : ". Ni LEO."), "#a85400");
+    }
+    if (zilizohesabiwa.some(function (x) { return dawaMoja(x, d); })) { return; }
+    zilizohesabiwa.push(d);
+    var jumla = dawaZote.reduce(function (a, x) { return a + (dawaMoja(x, d) && x.mwisho >= siku() ? Number(x.idadi) : 0); }, 0);
+    if (jumla <= Number(d.chini)) {
+      weka("📦 " + d.jina + (jumla > 0 ? " inakaribia kwisha dukani. Zimebaki " + jumla + "." : " imekwisha dukani.") + " Agiza nyingine.", "#1565c0");
+    }
+  });
+  if (!idadiYake) { mstari(sehemuTahadhari, "✔ Hakuna tahadhari."); }
+};
+
+/* 2. Kutafuta: onyesha wazi kama hakuna kinacholingana */
+function ujumbeHakuna(neno) {
+  return "❌ Hakuna dawa inayolingana na \"" + neno + "\". Hakikisha tahajia.";
+}
+
+var orodhaAwali = onyeshaDawa;
+onyeshaDawa = function () {
+  var neno = tafutaDawa.value.trim();
+  if (!neno) { orodhaAwali(); return; }
+  orodhaAwali();
+  var zipo = dawaZote.some(function (d) { return d.jina.toLowerCase().indexOf(neno.toLowerCase()) === 0; });
+  Array.from(orodha.children).forEach(function (c) {
+    if (c.tagName !== "DIV") { c.remove(); return; }
+    var k = c.querySelector(".kichwaK") || c.querySelector("p");
+    var andiko = k ? k.textContent : c.textContent;
+    if (andiko.trim().toLowerCase().indexOf(neno.toLowerCase()) !== 0) { c.remove(); }
+  });
+  if (!zipo) { mstari(orodha, ujumbeHakuna(neno)).className = "hakuna"; }
+};
+
+var hakunaS = document.createElement("p");
+hakunaS.className = "hakuna";
+el("sOrodha").parentNode.insertBefore(hakunaS, el("sOrodha"));
+el("sTafuta").addEventListener("input", function () {
+  var neno = el("sTafuta").value.trim();
+  var zipo = mistariS.some(function (m) { return m.p.style.display !== "none"; });
+  hakunaS.textContent = neno && !zipo ? ujumbeHakuna(neno) : "";
+});
+
+tafutaMz.addEventListener("input", function () {
+  var p = orodhaMz.querySelector("p");
+  if (p && p.textContent === "Hakuna.") {
+    p.textContent = "❌ Hakuna kinacholingana na \"" + tafutaMz.value.trim() + "\".";
+    p.className = "hakuna";
+  }
+});
+
+/* 3 na 4. Kulinganisha kwa pie chart (admin, kwa kubonyeza) */
+var RANGI_P = ["#1565c0", "#2e7d32", "#ef6c00", "#6a1b9a", "#c62828", "#90a4ae"];
+
+function chaguaKipindi(sanduku) {
+  var s = document.createElement("select");
+  [["Wiki moja", 6], ["Mwezi mmoja", 29], ["Miezi sita", 182], ["Mwaka mzima", 364]].forEach(function (k) {
+    var o = document.createElement("option");
+    o.textContent = k[0];
+    o.value = k[1];
+    s.appendChild(o);
+  });
+  s.value = "29";
+  sanduku.appendChild(s);
+  return s;
+}
+
+function pieYake(mahali, kichwa, vitu, maelezo) {
+  var h = document.createElement("h3");
+  h.textContent = kichwa;
+  mahali.appendChild(h);
+  vitu = vitu.filter(function (v) { return v.thamani > 0; }).sort(function (a, b) { return b.thamani - a.thamani; });
+  if (!vitu.length) { mstari(mahali, "Hakuna data kwa kipindi hiki."); return; }
+  var jumla = vitu.reduce(function (a, v) { return a + v.thamani; }, 0);
+  var vipande = vitu.slice(0, 5);
+  if (vitu.length > 5) {
+    vipande.push({ jina: "Nyingine", thamani: vitu.slice(5).reduce(function (a, v) { return a + v.thamani; }, 0) });
+  }
+  var mwanzo = 0;
+  var c = document.createElement("div");
+  c.className = "duaraK";
+  c.style.background = "conic-gradient(" + vipande.map(function (v, i) {
+    var mwisho = mwanzo + v.thamani / jumla * 100;
+    var s = RANGI_P[i] + " " + mwanzo + "% " + mwisho + "%";
+    mwanzo = mwisho;
+    return s;
+  }).join(",") + ")";
+  mahali.appendChild(c);
+  vipande.forEach(function (v, i) {
+    mstari(mahali, "■ " + v.jina + ": " + maelezo(v.thamani) + " (" + Math.round(v.thamani / jumla * 100) + "%)").style.color = RANGI_P[i];
+  });
+  var wa1 = vitu.filter(function (v) { return v.thamani === vitu[0].thamani; }).map(function (v) { return v.jina; });
+  var p = mstari(mahali, wa1.length > 1 ? "⚖️ Zimelingana juu: " + wa1.join(", ") : "🏆 Namba 1: " + wa1[0]);
+  p.style.fontWeight = "bold";
+}
+
+function mauzoYaKipindi(sikuNyuma) {
+  var tangu = baadaYaSiku(siku(), -sikuNyuma);
+  return mauzoZote.filter(function (m) { return m.siku >= tangu && m.siku <= siku(); });
+}
+
+function kusanya(mauzo, ufunguo, chaguoMsingi) {
+  var j = Object.create(null);
+  mauzo.forEach(function (m, n) {
+    var k = m[ufunguo] || chaguoMsingi;
+    var x = j[k] || (j[k] = { jina: k, pesa: 0, faida: 0, idadi: 0, risiti: Object.create(null) });
+    x.pesa += m.jumla;
+    x.faida += m.faida;
+    x.idadi += m.idadi;
+    x.risiti[m.risiti || "bila-" + n] = 1;
+  });
+  return Object.keys(j).map(function (k) { return j[k]; });
+}
+
+function thamani(vitu, kipimo) {
+  return vitu.map(function (x) { return { jina: x.jina, thamani: kipimo(x) }; });
+}
+function pesa(n) { return "TZS " + n.toLocaleString(); }
+
+function sanduKulinganisha(jinaKitufe, chora2) {
+  var nje = document.createElement("div"), ndani = document.createElement("div"), matokeo2 = document.createElement("div");
+  var b = document.createElement("button");
+  b.textContent = jinaKitufe;
+  nje.appendChild(b);
+  nje.appendChild(ndani);
+  ndani.className = "linganisha";
+  mstari(ndani, "Chagua kipindi:");
+  var s = chaguaKipindi(ndani);
+  ndani.appendChild(matokeo2);
+  function jaza() {
+    matokeo2.innerHTML = "";
+    chora2(matokeo2, mauzoYaKipindi(Number(s.value)));
+  }
+  function funga() { ndani.style.display = "none"; b.textContent = jinaKitufe; }
+  b.onclick = function () {
+    if (!aliyeingia || !aliyeingia.mwenye) { return; }
+    if (ndani.style.display === "none") { jaza(); ndani.style.display = ""; b.textContent = "✖️ Ficha chati"; }
+    else { funga(); }
+  };
+  b.className = "pana";
+  s.onchange = jaza;
+  funga();
+  return { nje: nje, funga: funga };
+}
+
+var lingW = sanduKulinganisha("🥧 Linganisha wauzaji", function (mahali, mauzo) {
+  var v = kusanya(mauzo, "muuzaji", "Mauzo ya zamani");
+  pieYake(mahali, "Nani anaingiza pesa nyingi (pamoja na deni)", thamani(v, function (x) { return x.pesa; }), pesa);
+});
+sehemuW.appendChild(lingW.nje);
+
+var lingD = sanduKulinganisha("🥧 Linganisha dawa", function (mahali, mauzo) {
+  var v = kusanya(mauzo, "jina", "Haijulikani");
+  pieYake(mahali, "1. Dawa zinazoleta faida kubwa", thamani(v, function (x) { return x.faida; }), pesa);
+  pieYake(mahali, "2. Dawa zenye wateja wengi", thamani(v, function (x) { return Object.keys(x.risiti).length; }),
+    function (n) { return "wateja " + n; });
+  pieYake(mahali, "3. Dawa zinazotoka kwa wingi (idadi)", thamani(v, function (x) { return x.idadi; }),
+    function (n) { return "idadi " + n.toLocaleString(); });
+});
+el("leo").parentNode.insertBefore(lingD.nje, el("leo"));
+
+var onyeshaLinganisha = onyesha;
+onyesha = function (ukurasa) {
+  onyeshaLinganisha(ukurasa);
+  lingW.funga();
+  lingD.funga();
+  lingD.nje.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
+};
+var mauzoLinganisha = kitufeMauzo.onclick;
+kitufeMauzo.onclick = function () {
+  mauzoLinganisha();
+  lingD.funga();
+  lingD.nje.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
+};
