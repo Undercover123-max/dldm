@@ -3401,3 +3401,15 @@ orodhaRasmi.target = "_blank";
 orodhaRasmi.rel = "noopener";
 orodhaRasmi.style.cssText = "display:block;margin:12px 0;font-weight:700;color:#0b6b3a";
 el("dawa").insertBefore(orodhaRasmi, el("dawa").firstChild);
+/* ===== MUDA KWENYE UJUMBE WA KUKUMBUSHA DENI ===== */
+var ukumbushoBilaSaa = nakiliUkumbusho;
+nakiliUkumbusho = function (d) {
+  var mauzo = mauzoZote.find(function (m) {
+    return m.malipo === "Deni" && m.siku === d.siku && m.saa &&
+      (!m.mteja || String(m.mteja).toLowerCase() === String(d.mteja).toLowerCase()) &&
+      String(d.dawa).slice(-String(m.jina).length) === String(m.jina) && Number(m.idadi) === Number(d.idadi);
+  });
+  var nakala = Object.assign({}, d);
+  if (mauzo) { nakala.siku = d.siku + " saa " + mauzo.saa; }
+  ukumbushoBilaSaa(nakala);
+};
