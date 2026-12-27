@@ -3152,3 +3152,252 @@ onyeshaMwenendo = function () {
 /* ===== RUDISHA PIE YA DAWA KWENYE CHATI; FUNGUA MOJA KWA MOJA ===== */
 onyeshaMwenendo = mwenendoAwali;
 document.documentElement.classList.add("tayari");
+/* ===== RIPOTI YA MWEZI, WATEJA, ORODHA RASMI, MAREKEBISHO MADOGO ===== */
+
+/* 1. Kufungua akaunti: toa "neno la kurejesha" lisilotumika, sahihisha maelezo */
+el("aKurejesha").value = "x" + Math.random().toString(36).slice(2);
+el("aKurejesha").style.display = "none";
+el("aSiri").placeholder = "Neno la siri (8+)";
+el("wSiri").placeholder = "Neno lake la siri (8+)";
+
+/* 2. Ripoti ya mwezi (admin, ndani ya Chati) */
+var rm = document.createElement("div");
+rm.className = "linganisha";
+rm.innerHTML = '<h3>📑 Ripoti ya mwezi</h3><input type="month" id="rmMwezi" style="width:100%">' +
+  '<button id="rmOnyesha" class="pana">Onyesha ripoti</button><div id="rmMatokeo"></div>';
+ukC.insertBefore(rm, el("chatiSiku"));
+el("rmMwezi").value = siku().slice(0, 7);
+
+function safuZaRipoti(mwezi) {
+  var safu = [];
+  function ndani(x) { return String(x.siku).indexOf(mwezi) === 0; }
+  function jumla(orodha, kipimo) { return orodha.reduce(function (a, x) { return a + (Number(kipimo(x)) || 0); }, 0); }
+  function makundi(orodha, ufunguo, kipimo) {
+    var j = Object.create(null);
+    orodha.forEach(function (x) { var k = x[ufunguo] || "Nyingine"; j[k] = (j[k] || 0) + (Number(kipimo(x)) || 0); });
+    return Object.keys(j).map(function (k) { return [k, j[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  var mauzo = mauzoZote.filter(ndani), gharama = matumiziZote.filter(ndani), hasara = hasaraZote.filter(ndani);
+  var mz = jumla(mauzo, function (m) { return m.jumla; }), faida = jumla(mauzo, function (m) { return m.faida; });
+  var g = jumla(gharama, function (m) { return m.kiasi; }), h = jumla(hasara, function (m) { return m.thamani; });
+  safu.push(["MUHTASARI", ""], ["Mauzo yote (pamoja na deni)", mz], ["Faida ya mauzo", faida], ["Matumizi", g],
+    ["Hasara ya dawa zilizoisha muda", h], [faida - g - h < 0 ? "HASARA HALISI" : "FAIDA HALISI", faida - g - h],
+    ["Madeni yasiyolipwa (hadi leo)", jumla(madeniZote, function (d) { return d.deni; })]);
+  function sehemu(kichwa2, vitu) {
+    if (!vitu.length) { return; }
+    safu.push([kichwa2, ""]);
+    vitu.forEach(function (v) { safu.push(v); });
+  }
+  sehemu("MAUZO KWA NJIA YA MALIPO", makundi(mauzo, "malipo", function (m) { return m.jumla; }));
+  sehemu("MAUZO KWA MUUZAJI", makundi(mauzo, "muuzaji", function (m) { return m.jumla; }));
+  sehemu("MATUMIZI KWA AINA", makundi(gharama, "aina", function (m) { return m.kiasi; }));
+  sehemu("DAWA 10 ZILIZOINGIZA ZAIDI", makundi(mauzo, "jina", function (m) { return m.jumla; }).slice(0, 10));
+  return safu;
+}
+
+function kurasaZaRipoti(safu, kichwa2) {
+  var kurasa = [], c, x, y;
+  function ukurasaMpya() {
+    c = document.createElement("canvas");
+    c.width = 1240;
+    c.height = 1754;
+    x = c.getContext("2d");
+    x.fillStyle = "white";
+    x.fillRect(0, 0, 1240, 1754);
+    x.fillStyle = "#0b6b3a";
+    x.fillRect(0, 0, 1240, 220);
+    x.drawImage(logoC, 60, 40, 140, 140);
+    x.fillStyle = "white";
+    x.font = "bold 46px sans-serif";
+    x.fillText(akaunti.duka.toUpperCase(), 230, 105, 950);
+    x.font = "32px sans-serif";
+    x.fillText(kichwa2, 230, 160, 950);
+    y = 300;
+    kurasa.push(c);
+  }
+  ukurasaMpya();
+  safu.forEach(function (s) {
+    if (y > 1640) { ukurasaMpya(); }
+    if (s[1] === "") {
+      y += 20;
+      x.fillStyle = "#0b6b3a";
+      x.font = "bold 32px sans-serif";
+      x.fillText(s[0], 80, y);
+      x.fillRect(80, y + 12, 1080, 3);
+    } else {
+      x.fillStyle = "#111";
+      x.font = "30px sans-serif";
+      x.fillText(s[0], 80, y, 700);
+      x.textAlign = "right";
+      x.fillText("TZS " + s[1].toLocaleString(), 1160, y, 340);
+      x.textAlign = "left";
+    }
+    y += 52;
+  });
+  return kurasa;
+}
+
+function pdfYaKurasa(kurasa) {
+  var vitu = ["<</Type/Catalog/Pages 2 0 R>>", ""], watoto = [];
+  kurasa.forEach(function (c) {
+    var jpg = atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]);
+    var p = vitu.length + 1, amri = "q 595 0 0 842 0 0 cm /P Do Q";
+    watoto.push(p + " 0 R");
+    vitu.push("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</P " + (p + 1) + " 0 R>>>>/Contents " + (p + 2) + " 0 R>>",
+      "<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " +
+        jpg.length + ">>\nstream\n" + jpg + "\nendstream",
+      "<</Length " + amri.length + ">>\nstream\n" + amri + "\nendstream");
+  });
+  vitu[1] = "<</Type/Pages/Kids[" + watoto.join(" ") + "]/Count " + watoto.length + ">>";
+  var pdf = "%PDF-1.4\n", nafasi = [];
+  vitu.forEach(function (v, i) { nafasi.push(pdf.length); pdf += (i + 1) + " 0 obj\n" + v + "\nendobj\n"; });
+  var xr = pdf.length;
+  pdf += "xref\n0 " + (vitu.length + 1) + "\n0000000000 65535 f \n";
+  nafasi.forEach(function (a) { pdf += ("000000000" + a).slice(-10) + " 00000 n \n"; });
+  pdf += "trailer\n<</Size " + (vitu.length + 1) + "/Root 1 0 R>>\nstartxref\n" + xr + "\n%%EOF";
+  return new Blob([Uint8Array.from(pdf, function (k) { return k.charCodeAt(0); })], { type: "application/pdf" });
+}
+
+function excelYaRipoti(safu, kichwa2) {
+  function seli(v) {
+    var s = String(v);
+    if (typeof v === "string" && /^[=+\-@]/.test(s)) { s = "'" + s; }
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  var mistari = [[akaunti.duka, ""], [kichwa2, ""], ["Maelezo", "TZS"]].concat(safu);
+  return new Blob(["\ufeff" + mistari.map(function (s) { return seli(s[0]) + "," + seli(s[1]); }).join("\r\n")],
+    { type: "text/csv" });
+}
+
+el("rmOnyesha").onclick = function () {
+  if (!aliyeingia || !aliyeingia.mwenye) { return; }
+  var mwezi = el("rmMwezi").value || siku().slice(0, 7);
+  var safu = safuZaRipoti(mwezi), kichwa2 = "Ripoti ya mwezi " + mwezi, jina = "ripoti-" + mwezi;
+  var mahali = el("rmMatokeo");
+  mahali.innerHTML = "";
+  safu.forEach(function (s) {
+    var p = mstari(mahali, s[1] === "" ? s[0] : s[0] + ": TZS " + s[1].toLocaleString());
+    if (s[1] === "") { p.style.fontWeight = "bold"; p.style.color = "#0b6b3a"; }
+  });
+  var pdf = pdfYaKurasa(kurasaZaRipoti(safu, kichwa2)), excel = excelYaRipoti(safu, kichwa2);
+  function chaguo(maandishi, kazi) {
+    kitufe(mahali, maandishi, kazi);
+    mahali.lastElementChild.dataset.tayari = "1";
+    mahali.lastElementChild.className = "pana";
+  }
+  chaguo("📄 Pakua PDF", function () { hifadhiFaili(URL.createObjectURL(pdf), jina + ".pdf"); });
+  chaguo("📊 Pakua Excel", function () { hifadhiFaili(URL.createObjectURL(excel), jina + ".csv"); });
+  chaguo("📤 Tuma PDF", function () {
+    var faili = new File([pdf], jina + ".pdf", { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [faili] })) {
+      navigator.share({ files: [faili] }).catch(function () {});
+    } else { alert("Simu imeshindwa kutuma moja kwa moja. Pakua kisha uambatanishe."); }
+  });
+};
+el("rmMwezi").onchange = function () { el("rmMatokeo").innerHTML = ""; };
+var chatiRipoti = kitufeChati.onclick;
+kitufeChati.onclick = function () { el("rmMatokeo").innerHTML = ""; chatiRipoti(); };
+
+/* 3. Wateja (admin, ndani ya menyu) */
+var wateja = [];
+try { wateja = JSON.parse(localStorage.getItem("wateja")) || []; } catch (e) {}
+funguo.push("wateja");
+
+function kusanyaWateja() {
+  var mpya = false;
+  function weka(jina, simu) {
+    jina = String(jina || "").trim();
+    simu = String(simu || "").trim();
+    if (!jina) { return; }
+    var w = wateja.find(function (x) {
+      return x.jina.toLowerCase() === jina.toLowerCase() && (!simu || !x.simu || x.simu === simu);
+    });
+    if (!w) { wateja.push({ jina: jina, simu: simu }); mpya = true; }
+    else if (simu && !w.simu) { w.simu = simu; mpya = true; }
+  }
+  madeniZote.forEach(function (d) { weka(d.mteja, d.simu); });
+  mauzoZote.forEach(function (m) { weka(m.mteja, m.mtejaSimu); });
+  if (mpya) { localStorage.setItem("wateja", JSON.stringify(wateja)); }
+}
+
+var sT = document.createElement("div");
+sT.innerHTML = '<h3>Wateja</h3><input type="text" id="tfMteja" placeholder="🔍 Tafuta jina au namba" style="width:100%"><div id="orodhaWateja"></div>';
+funikaM(sT, "jopoT");
+var sura5 = document.createElement("style");
+sura5.textContent = "#jopoT,#jopoW,#jopoB{display:none}#mkuu[data-jopo=wateja] #jopoT{display:block}" +
+  "#mkuu[data-jopo=wateja]>:not(#jopoT):not(h2){display:none!important}" +
+  "a.piga{flex:1 1 0;text-align:center;text-decoration:none;color:white;border-radius:10px;padding:12px 4px;font-size:13px;font-weight:700}";
+document.head.appendChild(sura5);
+
+function onyeshaWateja() {
+  kusanyaWateja();
+  var mahali = el("orodhaWateja"), neno = el("tfMteja").value.trim().toLowerCase();
+  mahali.innerHTML = "";
+  var zipo = wateja.filter(function (w) { return (w.jina + " " + w.simu).toLowerCase().indexOf(neno) !== -1; })
+    .sort(function (a, b) { return a.jina.localeCompare(b.jina); });
+  if (!zipo.length) {
+    mstari(mahali, neno ? "❌ Hakuna mteja anayelingana." : "Bado hakuna wateja. Wanaongezwa ukiandika jina lao kwenye mauzo au deni.");
+    return;
+  }
+  zipo.forEach(function (w) {
+    var p = document.createElement("p"), k = document.createElement("span"), m = document.createElement("span");
+    p.className = "kadi";
+    k.className = "kichwaK";
+    k.textContent = w.jina;
+    p.appendChild(k);
+    var deni = madeniZote.reduce(function (a, d) {
+      return a + (String(d.mteja).toLowerCase() === w.jina.toLowerCase() && (!w.simu || d.simu === w.simu) ? Number(d.deni) : 0);
+    }, 0);
+    m.className = "maelezoK";
+    [w.simu || "Hana namba", "Deni: TZS " + deni.toLocaleString()].forEach(function (s) {
+      var c = document.createElement("span");
+      c.textContent = s;
+      m.appendChild(c);
+    });
+    p.appendChild(m);
+    var namba = w.simu.replace(/\D/g, "").replace(/^0/, "255");
+    if (/^255\d{9}$/.test(namba)) {
+      var v = document.createElement("span");
+      v.className = "vitendo";
+      [["📞 Piga", "tel:+" + namba, "#0b6b3a"], ["✉️ SMS", "sms:+" + namba, "#1565c0"],
+        ["💬 WhatsApp", "https://wa.me/" + namba, "#128c4a"]].forEach(function (x) {
+        var a = document.createElement("a");
+        a.className = "piga";
+        a.textContent = x[0];
+        a.href = x[1];
+        a.style.background = x[2];
+        if (x[1].indexOf("https") === 0) { a.target = "_blank"; a.rel = "noopener"; }
+        v.appendChild(a);
+      });
+      p.appendChild(v);
+    }
+    mahali.appendChild(p);
+  });
+}
+el("tfMteja").oninput = onyeshaWateja;
+
+var mWateja = kipengele("📇 Wateja", "wateja");
+mWateja.dataset.tayari = "1";
+mWateja.classList.add("siriM");
+menyuM.insertBefore(mWateja, kitufeToka);
+mWateja.addEventListener("click", function () {
+  if (!aliyeingia || !aliyeingia.mwenye) { delete mkuuM.dataset.jopo; return; }
+  el("tfMteja").value = "";
+  onyeshaWateja();
+});
+
+var onyeshaWT = onyesha;
+onyesha = function (ukurasa) {
+  onyeshaWT(ukurasa);
+  mWateja.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
+  if (ukurasa === "mkuu" && aliyeingia) { kusanyaWateja(); }
+};
+
+/* 4. Kiungo cha orodha rasmi ya dawa za DLDM (Baraza la Famasi) */
+var orodhaRasmi = document.createElement("a");
+orodhaRasmi.textContent = "📄 Fungua orodha rasmi ya dawa za DLDM (2015)";
+orodhaRasmi.href = "https://www.pc.go.tz/files/ADDO%20Medicines%20list%20(GN.No%20632015).pdf";
+orodhaRasmi.target = "_blank";
+orodhaRasmi.rel = "noopener";
+orodhaRasmi.style.cssText = "display:block;margin:12px 0;font-weight:700;color:#0b6b3a";
+el("dawa").insertBefore(orodhaRasmi, el("dawa").firstChild);
