@@ -3413,3 +3413,138 @@ nakiliUkumbusho = function (d) {
   if (mauzo) { nakala.siku = d.siku + " saa " + mauzo.saa; }
   ukumbushoBilaSaa(nakala);
 };
+/* ===== RIPOTI KWENYE MENYU, ORODHA YA DAWA NDANI YA APP, TOLEO ===== */
+
+/* Ripoti ya mwezi ionekane moja kwa moja kwenye menyu ☰ */
+var mRipoti = document.createElement("button");
+mRipoti.textContent = "📑 Ripoti ya mwezi";
+mRipoti.dataset.tayari = "1";
+mRipoti.className = mWateja.className;
+menyuM.insertBefore(mRipoti, mWateja);
+mRipoti.addEventListener("click", function () {
+  if (!aliyeingia || !aliyeingia.mwenye) { return; }
+  kitufeChati.click();
+  el("rmOnyesha").click();
+});
+
+/* Orodha ya DLDM imo ndani ya app (GN.No.63 ya 2015), inafanya kazi bila intaneti */
+var BILA_CHETI = ("Acetylsalicylic acid and its salts (oral, 300mg and 500mg)|Acetylsalicylic acid/paracetamol/caffeine combinations|" +
+  "Aluminium Hydroxide|Arachis Oil preparations (for sore mouth)|Ayuverdic ointments|Benzocaine preparation (except for children)|" +
+  "Camphor Preparations|Carmellose preparations|Chlorinate Lime (EUSOL) solution|Clove oil|Dental floss|Dequalinium Prepartions|" +
+  "Diclofenac ointment, cream or gel|Eucalyptus / Eucalyptus oil preparations / products|Eugenol|First Aid Ointment|Gentian violet solution|" +
+  "Ibuprofen and its salts (200mg or less per solid form or per 5ml liquid)|Ibuprofen/Ephedrine combinations|Iodine solution|Lozenges|" +
+  "Magnesium trisilicate|Menthol|Menthol Products|Mentholatum preparations|Methyl salicylate products|Mouth washes|" +
+  "Oral Rehydration Salts (ORS)|Paracetamol (immediate release tablets, capsules or liquid)|" +
+  "Products containing cough suppressants, antihistamines or decongestants (except narcotic analgesics)|Simethicone|" +
+  "Undecylenic acid preparations|Vitamins and tonics|Whitfield's ointment").split("|");
+var NA_CHETI = ("Aminophylline injection|Amoxicillin capsules / oral suspension|Annusol suppositories|Bendrofluazide|" +
+  "Benzyl Penicillin powder for injection|Bisacodyl tablets|Cetrizine hydrochloride syrup / tablets|Chloramphenicol eye drops / ointment|" +
+  "Co-trimoxazole suspension|Dextrose 5%|Diclofenac sodium tablets|Doxycycline capsules / tablets|Ergometrine injection|" +
+  "Normal Saline injection|Nystatin oral suspension / pessaries / skin ointment / tablets|Oxytetracycline hydrochloride eye ointment|" +
+  "Phenoxy methyl Penicillin suspension / tablets|Phenytoin|Piperazine and its salts in oral dosage forms|" +
+  "Procaine Penicillin Fortified|Promethazine injection|Propranolol|Quinine injection / tablets|Silver sulfadiazine cream|" +
+  "Water for injection|Artemether Lumefantrine (ALU)").split("|");
+
+var DAWA_ZOTE = {
+  "Maumivu na homa": "Paracetamol,Aspirin,Ibuprofen,Diclofenac,Naproxen,Indomethacin,Ketoprofen,Piroxicam,Meloxicam,Celecoxib,Mefenamic acid,Aceclofenac,Ketorolac,Tramadol,Codeine,Morphine,Pethidine,Fentanyl",
+  "Antibiotics": "Amoxicillin,Amoxicillin-Clavulanate,Ampicillin,Ampicillin-Cloxacillin,Cloxacillin,Flucloxacillin,Benzyl Penicillin,Benzathine Penicillin,Phenoxymethyl Penicillin,Procaine Penicillin,Cephalexin,Cefadroxil,Cefuroxime,Cefixime,Ceftriaxone,Cefotaxime,Ceftazidime,Meropenem,Erythromycin,Azithromycin,Clarithromycin,Doxycycline,Tetracycline,Oxytetracycline,Ciprofloxacin,Levofloxacin,Norfloxacin,Ofloxacin,Moxifloxacin,Co-trimoxazole,Metronidazole,Tinidazole,Secnidazole,Nitrofurantoin,Gentamicin,Amikacin,Streptomycin,Chloramphenicol,Clindamycin,Vancomycin,Linezolid",
+  "Fangasi": "Clotrimazole,Miconazole,Ketoconazole,Fluconazole,Itraconazole,Griseofulvin,Nystatin,Terbinafine,Amphotericin B,Whitfield's ointment",
+  "Malaria": "Artemether-Lumefantrine,Dihydroartemisinin-Piperaquine,Artesunate,Artesunate-Amodiaquine,Quinine,Sulfadoxine-Pyrimethamine,Primaquine,Chloroquine,Mefloquine,Atovaquone-Proguanil",
+  "Minyoo na vimelea": "Albendazole,Mebendazole,Praziquantel,Ivermectin,Levamisole,Niclosamide,Piperazine,Benzyl benzoate,Permethrin",
+  "Virusi, TB na ukoma": "Acyclovir,Valacyclovir,Oseltamivir,Tenofovir,Lamivudine,Dolutegravir,Efavirenz,Zidovudine,Nevirapine,Rifampicin,Isoniazid,Pyrazinamide,Ethambutol,Dapsone,Clofazimine",
+  "Mzio, kikohozi, mafua na pumu": "Cetirizine,Loratadine,Chlorpheniramine,Promethazine,Diphenhydramine,Dextromethorphan,Guaifenesin,Bromhexine,Ambroxol,Pseudoephedrine,Xylometazoline,Oxymetazoline,Salbutamol,Aminophylline,Theophylline,Beclomethasone,Budesonide,Ipratropium,Montelukast",
+  "Tumbo na mmeng'enyo": "ORS,Zinc sulphate,Magnesium trisilicate,Aluminium hydroxide,Simethicone,Omeprazole,Esomeprazole,Pantoprazole,Ranitidine,Famotidine,Metoclopramide,Domperidone,Ondansetron,Hyoscine butylbromide,Loperamide,Bisacodyl,Lactulose,Liquid paraffin,Glycerine suppositories",
+  "Shinikizo na moyo": "Amlodipine,Nifedipine,Atenolol,Propranolol,Bisoprolol,Carvedilol,Captopril,Enalapril,Lisinopril,Losartan,Methyldopa,Hydralazine,Bendrofluazide,Hydrochlorothiazide,Furosemide,Spironolactone,Digoxin,Glyceryl trinitrate,Isosorbide dinitrate,Atorvastatin,Simvastatin,Clopidogrel,Warfarin,Heparin",
+  "Kisukari na homoni": "Metformin,Glibenclamide,Gliclazide,Glimepiride,Insulin,Levothyroxine,Carbimazole,Prednisolone,Dexamethasone,Hydrocortisone,Betamethasone",
+  "Akili na mishipa ya fahamu": "Diazepam,Lorazepam,Phenobarbitone,Phenytoin,Carbamazepine,Sodium valproate,Amitriptyline,Fluoxetine,Haloperidol,Chlorpromazine,Risperidone,Olanzapine,Benzhexol,Levodopa-Carbidopa,Ketamine",
+  "Uzazi na wanawake": "Combined oral contraceptive,Progestogen only pill,Levonorgestrel (dharura),Medroxyprogesterone injection,Norethisterone,Oxytocin,Ergometrine,Misoprostol,Mifepristone,Magnesium sulphate,Clomiphene,Sildenafil,Tadalafil",
+  "Vitamini na madini": "Multivitamins,Vitamin A,Vitamin B complex,Vitamin B12,Vitamin C,Vitamin D,Vitamin K,Folic acid,Ferrous sulphate,Ferrous fumarate,Calcium,Potassium chloride",
+  "Ngozi, macho, masikio na mdomo": "Gentian violet,Povidone iodine,Chlorhexidine,Hydrogen peroxide,Silver sulfadiazine,Calamine lotion,Zinc oxide,Salicylic acid,Benzoyl peroxide,Mupirocin,Fusidic acid,Neomycin-Bacitracin,Tetracycline eye ointment,Ciprofloxacin eye drops,Timolol eye drops,Clove oil",
+  "Sindano na maji ya dripu": "Normal Saline,Dextrose 5%,Ringer's Lactate,Water for injection,Adrenaline,Atropine,Lignocaine,Tranexamic acid"
+};
+
+var jopoOrodha = document.createElement("div");
+jopoOrodha.style.display = "none";
+jopoOrodha.innerHTML = '<input type="text" id="odTafuta" placeholder="🔍 Tafuta dawa" style="width:100%">' +
+  '<select id="odKundi" style="width:100%"><option value="">Chagua kundi</option><option value="DLDM">Orodha rasmi ya DLDM (2015)</option></select>' +
+  '<div id="odMatokeo"></div>';
+el("dawa").insertBefore(jopoOrodha, orodhaRasmi.nextSibling);
+Object.keys(DAWA_ZOTE).forEach(function (k) { el("odKundi").add(new Option(k, k)); });
+
+function kichwaOrodha(mahali, maandishi) {
+  var p = mstari(mahali, maandishi);
+  p.style.fontWeight = "bold";
+  p.style.color = "#0b6b3a";
+}
+
+function mstariWaDawa(mahali, jina) {
+  var sawa = function (m) { return m.toLowerCase() === jina.toLowerCase(); };
+  var ina = majina.some(sawa);
+  var p = mstari(mahali, (ina ? "⚠️ " : "• ") + jina + " ");
+  if (!aliyeingia || !aliyeingia.mwenye) { return; }
+  var b = document.createElement("button");
+  b.textContent = ina ? "Ondoa onyo" : "Weka onyo";
+  b.dataset.tayari = "1";
+  b.onclick = function () {
+    if (ina) { majina = majina.filter(function (m) { return !sawa(m); }); }
+    else { majina.push(jina); }
+    tunzaMajina();
+    onyeshaMajina();
+    kagua();
+    onyeshaDawaZote();
+  };
+  p.appendChild(b);
+}
+
+function onyeshaDawaZote() {
+  var neno = el("odTafuta").value.trim().toLowerCase(), kundi = el("odKundi").value;
+  var mahali = el("odMatokeo"), idadi = 0;
+  mahali.innerHTML = "";
+  function lina(d) { return d.toLowerCase().indexOf(neno) !== -1; }
+  if (!neno && !kundi) {
+    mstari(mahali, "Andika jina la dawa au chagua kundi.");
+    return;
+  }
+  if (!kundi || kundi === "DLDM") {
+    [["RASMI DLDM: bila cheti", BILA_CHETI], ["RASMI DLDM: cheti cha daktari", NA_CHETI]].forEach(function (x) {
+      var zipo = x[1].filter(lina);
+      if (!zipo.length) { return; }
+      idadi += zipo.length;
+      kichwaOrodha(mahali, x[0]);
+      zipo.forEach(function (d) { mstari(mahali, "✅ " + d); });
+    });
+  }
+  Object.keys(DAWA_ZOTE).forEach(function (k) {
+    if (kundi && kundi !== k) { return; }
+    var zipo = DAWA_ZOTE[k].split(",").filter(lina);
+    if (!zipo.length) { return; }
+    idadi += zipo.length;
+    kichwaOrodha(mahali, k.toUpperCase());
+    zipo.forEach(function (d) { mstariWaDawa(mahali, d); });
+  });
+  if (!idadi) { mstari(mahali, "❌ Haimo. Unaweza kuiwekea onyo kwa kuandika jina lake chini."); }
+}
+el("odTafuta").oninput = onyeshaDawaZote;
+el("odKundi").onchange = onyeshaDawaZote;
+
+orodhaRasmi.textContent = "📚 Orodha ya dawa";
+orodhaRasmi.href = "#";
+orodhaRasmi.removeAttribute("target");
+orodhaRasmi.onclick = function (e) {
+  e.preventDefault();
+  var wazi = jopoOrodha.style.display === "none";
+  jopoOrodha.style.display = wazi ? "" : "none";
+  if (wazi) { el("odTafuta").value = ""; el("odKundi").value = ""; onyeshaDawaZote(); }
+};
+
+/* Alama ya toleo, ujue kama simu imepata code mpya */
+var mToleo = document.createElement("p");
+mToleo.textContent = "Toleo: 4";
+mToleo.style.cssText = "text-align:center;font-size:12px;color:#777;margin:6px 0";
+menyuM.appendChild(mToleo);
+
+var onyeshaT3 = onyesha;
+onyesha = function (ukurasa) {
+  onyeshaT3(ukurasa);
+  mRipoti.style.display = aliyeingia && aliyeingia.mwenye ? "" : "none";
+};
