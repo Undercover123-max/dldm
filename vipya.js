@@ -3577,3 +3577,26 @@ mstariWaDawa = function (mahali, jina) {
 BILA_CHETI = [];
 NA_CHETI = [];
 el("odKundi").querySelector('option[value="DLDM"]').remove();
+/* ===== ONYO JEKUNDU: IDADI IMEZIDI STOCK ===== */
+var onyoIdadi = document.createElement("p");
+onyoIdadi.style.cssText = "color:#c62828;font-weight:700;margin:4px 0";
+el("idadiUza").insertAdjacentElement("afterend", onyoIdadi);
+
+function kaguaIdadi() {
+  var d = chaguliwa(), q = Number(el("idadiUza").value);
+  onyoIdadi.textContent = "";
+  if (!d || !(q > 0)) { return; }
+  var kikapuni = kikapu.reduce(function (a, k) { return a + (k.d === d ? k.idadi : 0); }, 0);
+  var zipo = Number(d.idadi) - kikapuni;
+  if (q <= zipo) { return; }
+  var mizigoMingine = dawaZote.reduce(function (a, x) {
+    return a + (x !== d && dawaMoja(x, d) && x.mwisho >= siku() ? Number(x.idadi) : 0);
+  }, 0);
+  onyoIdadi.textContent = "⛔ Idadi haitoshi! " + d.jina + " iliyopo ni " + zipo +
+    (kikapuni ? " (nyingine " + kikapuni + " tayari iko kwenye kikapu)" : "") + "." +
+    (mizigoMingine ? " Mzigo mwingine wa dawa hii una " + mizigoMingine + "; uchague na uweke kivyake." : "");
+}
+el("idadiUza").addEventListener("input", kaguaIdadi);
+el("chaguaDawa").addEventListener("change", kaguaIdadi);
+var hesabuBilaOnyo = hesabu;
+hesabu = function () { hesabuBilaOnyo(); kaguaIdadi(); };
